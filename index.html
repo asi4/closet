@@ -157,6 +157,14 @@ nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:700}
 header.top .hbtn{border:0;background:none;padding:6px;margin-inline-start:auto;color:var(--muted);display:grid;place-items:center}
 header.top .hbtn svg{width:26px;height:26px}
 .hbtn[hidden]{display:none!important}
+.scrim.sub{z-index:56}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:15px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.catrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.catrow b{font-size:17px}
+.catrow small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.typechips{display:flex;flex-wrap:wrap;gap:8px}
 .status{max-width:640px;margin:0 auto;padding:0 16px 4px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;min-height:22px}
 .status .dot{width:8px;height:8px;border-radius:50%;background:#3BA55C;flex:none}
 .status.off .dot{background:#C9A227}
@@ -195,6 +203,7 @@ header.top .hbtn svg{width:26px;height:26px}
 </div></nav>
 
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="scrim sub" id="scrim2" hidden><div class="sheet" id="sheet2" role="dialog" aria-modal="true"></div></div>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="דפדוף בבגדים">
   <div class="vtop"><button id="vclose">סגירה</button><span id="vpos"></span></div>
@@ -214,17 +223,26 @@ const MAX_SIDE = 800;      // photo size in pixels (long side)
 const QUALITY = 0.72;      // photo compression
 
 /* ===== categories ===== */
-const CATS = [
+const DEFAULT_CATS = [
   {key:'tops', name:'חלק עליון', one:'חלק עליון', subs:[['tank','גופייה','גופיות'],['shirt','חולצה','חולצות'],['sweater','סוודר','סוודרים']]},
   {key:'bottoms', name:'חלק תחתון', one:'חלק תחתון', subs:[['jeans','ג׳ינס','ג׳ינסים'],['pants','מכנסיים','מכנסיים'],['skirt','חצאית','חצאיות']]},
   {key:'dresses', name:'שמלות', one:'שמלה', subs:[]},
-  {key:'shoes', name:'נעליים', one:'נעליים', subs:[['heels','נעל עקב','עקבים'],['sneakers','סניקרס','סניקרס'],['sandals','סנדלים','סנדלים'],['flats','נעל שטוחה','שטוחות']]},
+  {key:'shoes', name:'נעליים', one:'נעליים', subs:[['heels','נעל עקב','עקבים'],['sneakers','סניקרס','סניקרס'],['boots','מגפיים','מגפיים'],['sandals','סנדלים','סנדלים'],['flats','נעל שטוחה','שטוחות']]},
   {key:'outer', name:'ז׳קטים ומעילים', one:'ז׳קט או מעיל', subs:[['jacket','ז׳קט','ז׳קטים'],['coat','מעיל','מעילים']]},
-  {key:'acc', name:'אקססוריז', one:'אקססורי', subs:[['bag','תיק','תיקים'],['jewelry','תכשיט','תכשיטים']]},
+  {key:'acc', name:'אקססוריז', one:'אקססורי', subs:[['bag','תיק','תיקים'],['belt','חגורה','חגורות'],['jewelry','תכשיט','תכשיטים']]},
 ];
+let CATS = JSON.parse(JSON.stringify(DEFAULT_CATS));
+function applyCats(list){
+  CATS = Array.isArray(list) && list.length ? list : JSON.parse(JSON.stringify(DEFAULT_CATS));
+  // make sure the built-in types added later (boots, belts) exist for older data
+  for(const def of DEFAULT_CATS){
+    const c = CATS.find(x => x.key === def.key); if(!c || c.custom) continue;
+    for(const sub of def.subs) if(!c.subs.some(x => x[0] === sub[0]) && !(c.removed||[]).includes(sub[0])) c.subs.push(sub.slice());
+  }
+}
 const catBy = k => CATS.find(c => c.key === k);
 function slotLabel(slot){
-  const [c,s] = slot.split('/'); const cat = catBy(c); if(!cat) return slot;
+  const [c,s] = slot.split('/'); const cat = catBy(c); if(!cat) return '?';
   if(!s) return cat.one; const sub = cat.subs.find(x => x[0]===s); return sub ? sub[1] : cat.one;
 }
 function itemLabel(it){ const cat = catBy(it.cat); if(!cat) return ''; const sub = cat.subs.find(x => x[0]===it.sub); return sub ? sub[1] : cat.one; }
@@ -348,7 +366,8 @@ async function ensureDataFile(){
 /* ===== data ===== */
 const store = { items:[], looks:[], templates:[], updatedAt:0 };
 Object.assign(store, lsGet('closet.data', {}));
-const snapshot = () => ({version:1, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
+applyCats(store.categories);
+const snapshot = () => ({version:1, categories:CATS, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
 const sortNew = arr => arr.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
 let syncState = 'idle';   // idle | syncing | ok | error
 
@@ -360,7 +379,7 @@ async function sync(){
     const r = await api(`${DRIVE}/${meta.dataFileId}?alt=media`);
     const j = await r.json();
     if((j.updatedAt||0) >= (store.updatedAt||0)){
-      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0;
+      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0; applyCats(j.categories);
       lsSet('closet.data', snapshot());
     } else {
       await saveData(false);
@@ -452,7 +471,7 @@ async function deleteItem(it){
 
 /* ===== ui state ===== */
 const ui = { tab:'closet', cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
-const allTemplates = () => [...BUILTIN, ...store.templates];
+const allTemplates = () => [...BUILTIN.filter(t => t.slots.every(sl => catBy(sl.split('/')[0]))), ...store.templates];
 const view = document.getElementById('view');
 const fab = document.getElementById('fab');
 const hasLocalData = () => store.items.length || store.looks.length || store.templates.length || meta.folderId;
@@ -511,6 +530,7 @@ function renderCloset(){
     const k = store.items.filter(it => it.cat===c.key).length;
     rail.append(h('button',{class:'chip','aria-pressed':String(ui.cat===c.key), onclick:() => {ui.cat=c.key; ui.sub='all'; render();}}, `${c.name}${k ? ' ' + k : ''}`));
   }
+  rail.append(h('button',{class:'chip', 'aria-label':'הוספה או עריכה של קטגוריות', onclick:openCatManager},'+ קטגוריה'));
   frag.append(rail);
   const cat = catBy(ui.cat);
   if(cat && cat.subs.length){
@@ -553,7 +573,7 @@ strip.addEventListener('scroll', () => {
 }, {passive:true});
 document.getElementById('vclose').onclick = closeViewer;
 document.addEventListener('keydown', e => {
-  if(e.key==='Escape'){ if(!viewer.hidden) closeViewer(); else closeSheet(); }
+  if(e.key==='Escape'){ if(!scrim2.hidden) closeSub(); else if(!viewer.hidden) closeViewer(); else closeSheet(); }
   if(!viewer.hidden && (e.key==='ArrowLeft' || e.key==='ArrowRight')){
     const next = Math.max(0, Math.min(vList.length-1, vIndex + (e.key==='ArrowLeft' ? 1 : -1)));
     strip.children[next].scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
@@ -571,7 +591,7 @@ document.getElementById('vedit').onclick = () => { const it = vList[vIndex]; if(
 /* ===== sheets ===== */
 const scrim = document.getElementById('scrim'), sheet = document.getElementById('sheet');
 let sheetBusy = false;
-function openSheet(nodes){ sheet.replaceChildren(...nodes); scrim.hidden = false; document.body.style.overflow='hidden'; }
+function openSheet(nodes){ sheet.replaceChildren(...nodes.filter(Boolean)); scrim.hidden = false; document.body.style.overflow='hidden'; }
 function closeSheet(){ if(sheetBusy) return; scrim.hidden = true; document.body.style.overflow=''; }
 scrim.addEventListener('click', e => { if(e.target===scrim) closeSheet(); });
 
@@ -581,6 +601,7 @@ function categoryPicker(state, onChange){
     box.replaceChildren(h('h3',{},'קטגוריה'));
     const cc = h('div',{class:'chips'});
     for(const c of CATS) cc.append(h('button',{class:'chip','aria-pressed':String(state.cat===c.key), onclick:() => {state.cat=c.key; state.sub=''; draw(); onChange();}}, c.name));
+    cc.append(h('button',{class:'chip', onclick:() => openCatEditor(null, key => { state.cat = key; state.sub=''; draw(); onChange(); })},'+ חדשה'));
     box.append(cc);
     const cat = catBy(state.cat);
     if(cat && cat.subs.length){
@@ -588,7 +609,10 @@ function categoryPicker(state, onChange){
       const sc = h('div',{class:'chips'});
       for(const [k, one] of cat.subs) sc.append(h('button',{class:'chip','aria-pressed':String(state.sub===k), onclick:() => {state.sub=k; draw(); onChange();}}, one));
       sc.append(h('button',{class:'chip','aria-pressed':String(state.sub===''), onclick:() => {state.sub=''; draw(); onChange();}}, 'אחר'));
+      sc.append(h('button',{class:'chip', onclick:() => openTypeEditor(cat, null, key => { state.sub = key; draw(); onChange(); })}, '+ סוג חדש'));
       box.append(sc);
+    } else if(cat){
+      box.append(h('div',{style:'margin-top:10px'}, h('button',{class:'linkbtn', onclick:() => openTypeEditor(cat, null, key => { state.sub = key; draw(); onChange(); })}, '+ הוספת סוג ל' + cat.name)));
     }
   };
   draw(); return box;
@@ -766,6 +790,114 @@ function renderLooks(){
   return frag;
 }
 
+/* ===== categories manager ===== */
+const scrim2 = document.getElementById('scrim2'), sheet2 = document.getElementById('sheet2');
+function openSub(nodes){ sheet2.replaceChildren(...nodes.filter(Boolean)); scrim2.hidden = false; document.body.style.overflow='hidden'; const f = sheet2.querySelector('input'); if(f) setTimeout(() => f.focus(), 50); }
+function closeSub(){ scrim2.hidden = true; if(scrim.hidden) document.body.style.overflow=''; }
+scrim2.addEventListener('click', e => { if(e.target===scrim2) closeSub(); });
+const clean = v => String(v||'').trim().slice(0, 30);
+const countCat = key => store.items.filter(it => it.cat===key).length;
+const countSub = (key, sub) => store.items.filter(it => it.cat===key && it.sub===sub).length;
+function dropSlots(pred){
+  store.templates = store.templates.map(t => ({...t, slots:t.slots.filter(sl => !pred(sl))})).filter(t => t.slots.length >= 2);
+  ui.picks = []; ui.locks = []; if(!allTemplates().some(t => t.id===ui.tplId)) ui.tplId = (allTemplates()[0]||{}).id || 'b1';
+}
+
+function openCatManager(){
+  const list = h('div');
+  for(const c of CATS){
+    const n = countCat(c.key);
+    list.append(h('div',{class:'catrow'},
+      h('div',{}, h('b',{}, c.name), h('small',{}, (c.subs.length ? c.subs.map(x => x[2] || x[1]).join(', ') : 'בלי סוגים') + (n ? ` (${n} פריטים)` : ''))),
+      h('button',{class:'linkbtn', onclick:() => openCatEditor(c, () => openCatManager())},'עריכה')));
+  }
+  openSheet([
+    h('h2',{},'קטגוריות'),
+    list,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:() => { closeSheet(); render(); }},'סגירה'),
+      h('button',{class:'btn accent', onclick:() => openCatEditor(null, () => openCatManager())},'+ קטגוריה חדשה')),
+  ]);
+}
+
+function openCatEditor(cat, onSaved){
+  const isNew = !cat;
+  const name = h('input',{type:'text', value:cat ? cat.name : '', placeholder:'למשל: בגדי ים', maxlength:'30'});
+  const one = h('input',{type:'text', value:cat ? cat.one : '', placeholder:'למשל: בגד ים', maxlength:'30'});
+  const types = h('div',{class:'typechips'});
+  const drawTypes = () => {
+    if(!cat) return;
+    types.replaceChildren(...cat.subs.map(sb => h('button',{class:'chip small', onclick:() => openTypeEditor(cat, sb, () => { drawTypes(); render(); })}, (sb[2]||sb[1]) + ' ✎')),
+      h('button',{class:'chip small', onclick:() => openTypeEditor(cat, null, () => { drawTypes(); render(); })},'+ סוג חדש'));
+  };
+  drawTypes();
+  const save = h('button',{class:'btn accent'}, isNew ? 'הוספה' : 'שמירה');
+  save.onclick = async () => {
+    const nm = clean(name.value), on = clean(one.value) || nm;
+    if(!nm){ name.focus(); toast('כתבי שם לקטגוריה'); return; }
+    if(CATS.some(c => c !== cat && c.name === nm)){ toast('כבר יש קטגוריה בשם הזה'); return; }
+    let key;
+    if(isNew){ key = uid('c'); CATS.push({key, name:nm, one:on, subs:[], custom:true}); }
+    else { cat.name = nm; cat.one = on; key = cat.key; }
+    closeSub(); render(); onSaved && onSaved(key);
+    toast(isNew ? 'הקטגוריה נוספה' : 'הקטגוריה עודכנה');
+    await saveData();
+  };
+  const del = !isNew && h('button',{class:'linkbtn danger', onclick:async () => {
+    const n = countCat(cat.key);
+    if(n){ alert(`בקטגוריה הזאת יש ${n} פריטים. כדי למחוק אותה, העבירי קודם את הפריטים לקטגוריה אחרת או מחקי אותם.`); return; }
+    if(!confirm(`למחוק את הקטגוריה ${cat.name}?`)) return;
+    CATS = CATS.filter(c => c !== cat);
+    dropSlots(sl => sl.split('/')[0] === cat.key);
+    if(ui.cat === cat.key){ ui.cat = 'all'; ui.sub = 'all'; }
+    closeSub(); render(); onSaved && onSaved(null); toast('הקטגוריה נמחקה');
+    await saveData();
+  }},'מחיקת הקטגוריה');
+  openSub([
+    h('h2',{}, isNew ? 'קטגוריה חדשה' : 'עריכת קטגוריה'),
+    h('label',{class:'field'}, h('span',{},'שם הקטגוריה (ברבים, כמו שיופיע בארון)'), name),
+    h('label',{class:'field'}, h('span',{},'בלשון יחיד (כמו שיופיע בלוקים)'), one),
+    isNew ? h('p',{class:'note', style:'padding:0'},'אחרי ההוספה אפשר להוסיף לקטגוריה גם סוגים, למשל ביקיני ובגד ים שלם.') : h('div',{}, h('h3',{},'סוגים'), types),
+    del ? h('div',{style:'margin-top:16px'}, del) : null,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSub},'ביטול'), save),
+  ]);
+}
+
+function openTypeEditor(cat, sub, onSaved){
+  const isNew = !sub;
+  const one = h('input',{type:'text', value:sub ? sub[1] : '', placeholder:'למשל: מגף', maxlength:'30'});
+  const many = h('input',{type:'text', value:sub ? (sub[2]||'') : '', placeholder:'למשל: מגפיים', maxlength:'30'});
+  const save = h('button',{class:'btn accent'}, isNew ? 'הוספה' : 'שמירה');
+  save.onclick = async () => {
+    const o = clean(one.value), m = clean(many.value) || o;
+    if(!o){ one.focus(); toast('כתבי שם לסוג'); return; }
+    if(cat.subs.some(x => x !== sub && (x[1] === o || x[2] === m))){ toast('כבר יש סוג בשם הזה'); return; }
+    let key;
+    if(isNew){ key = uid('s'); cat.subs.push([key, o, m]); }
+    else { sub[1] = o; sub[2] = m; key = sub[0]; }
+    closeSub(); render(); onSaved && onSaved(key);
+    toast(isNew ? 'הסוג נוסף' : 'הסוג עודכן');
+    await saveData();
+  };
+  const del = !isNew && h('button',{class:'linkbtn danger', onclick:async () => {
+    const n = countSub(cat.key, sub[0]);
+    if(!confirm(n ? `למחוק את הסוג ${sub[1]}? ${n} הפריטים שלו יישארו ב${cat.name} תחת אחר.` : `למחוק את הסוג ${sub[1]}?`)) return;
+    cat.subs = cat.subs.filter(x => x !== sub);
+    if(!cat.custom){ cat.removed = [...(cat.removed||[]), sub[0]]; }
+    store.items.forEach(it => { if(it.cat===cat.key && it.sub===sub[0]) it.sub = ''; });
+    dropSlots(sl => sl === cat.key + '/' + sub[0]);
+    if(ui.sub === sub[0]) ui.sub = 'all';
+    closeSub(); render(); onSaved && onSaved(null); toast('הסוג נמחק');
+    await saveData();
+  }},'מחיקת הסוג');
+  openSub([
+    h('h2',{}, isNew ? `סוג חדש ב${cat.name}` : 'עריכת סוג'),
+    h('label',{class:'field'}, h('span',{},'בלשון יחיד'), one),
+    h('label',{class:'field'}, h('span',{},'ברבים (כמו שיופיע בסינון)'), many),
+    del ? h('div',{style:'margin-top:6px'}, del) : null,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSub},'ביטול'), save),
+  ]);
+}
+
 /* ===== settings, import ===== */
 document.getElementById('settingsBtn').onclick = openSettings;
 function openSettings(){
@@ -774,6 +906,7 @@ function openSettings(){
   openSheet([
     h('h2',{},'הגדרות'),
     h('div',{class:'setrow'}, h('span',{class:'k'},'מקום בדרייב'), h('b',{}, `${fmtKB(bytes)} עבור ${store.items.length} פריטים`)),
+    h('div',{class:'setrow'}, h('span',{class:'k'},'קטגוריות'), h('button',{class:'linkbtn', onclick:openCatManager},'ניהול קטגוריות')),
     h('div',{class:'setrow'}, h('span',{class:'k'},'התיקייה בדרייב'),
       meta.folderId ? h('a',{href:`https://drive.google.com/drive/folders/${meta.folderId}`, target:'_blank', rel:'noopener'},'פתיחה בדרייב') : h('span',{class:'k'},'עוד לא נוצרה')),
     h('div',{class:'setrow'}, h('span',{class:'k'},'סנכרון'),
@@ -784,7 +917,7 @@ function openSettings(){
       h('button',{class:'linkbtn danger', onclick:async () => {
         if(!confirm('להתנתק בטלפון הזה? הבגדים נשארים בדרייב, ויחזרו כשתתחברי שוב.')) return;
         signOutLocal(); meta = {}; localStorage.removeItem('closet.meta'); localStorage.removeItem('closet.data');
-        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0}); await cacheClear(); urlCache.clear();
+        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0}); applyCats(null); await cacheClear(); urlCache.clear();
         closeSheet(); render();
       }},'התנתקות')),
     h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'סגירה')),
