@@ -158,6 +158,72 @@ header.top .hbtn{border:0;background:none;padding:6px;margin-inline-start:auto;c
 header.top .hbtn svg{width:26px;height:26px}
 .hbtn[hidden]{display:none!important}
 .scrim.sub{z-index:56}
+:root{--wood:#E3D1B8;--wood-dark:#C4A984;--inside:#F8F3EC;--rod:#9C958C;--plank-ink:#4A3A28}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wood:#5A4636;--wood-dark:#3B2E24;--inside:#231D18;--rod:#8E8780;--plank-ink:#F1E6D8}}
+:root[data-theme="dark"]{--wood:#5A4636;--wood-dark:#3B2E24;--inside:#231D18;--rod:#8E8780;--plank-ink:#F1E6D8}
+.seg{display:flex;max-width:280px;margin:6px auto 2px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:7px 10px;font-size:15px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.wardrobe{max-width:560px;margin:12px auto 0;padding:0 14px}
+.crown{height:14px;margin:0 -6px;background:var(--wood);border-radius:10px 10px 2px 2px;box-shadow:0 3px 0 var(--wood-dark)}
+.cabinet{background:var(--inside);border:9px solid var(--wood);border-top:0;border-bottom-width:12px;padding:6px 10px 10px;box-shadow:inset 0 6px 10px rgba(0,0,0,.07)}
+.feet{display:flex;justify-content:space-between;padding:0 16px}
+.feet span{width:18px;height:10px;background:var(--wood-dark);border-radius:0 0 4px 4px}
+.ward-sec{padding:8px 0 4px;border-bottom:7px solid var(--wood);margin:0 -10px;padding-inline:10px}
+.ward-sec:last-of-type{border-bottom:0}
+.ward-label{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px}
+.ward-label span{font-family:"Secular One","Assistant",sans-serif;font-size:19px}
+.linkbtn.small{font-size:14px;padding:2px}
+.unit{display:block;width:100%;border:0;background:none;padding:0;text-align:inherit;margin:0 0 14px;color:inherit;transition:transform .15s ease}
+.unit:active{transform:scale(.985)}
+.unit img{background:var(--line);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.unit .more{display:grid;place-items:center;border-radius:8px;background:var(--surface);color:var(--muted);font-size:14px;font-weight:700}
+.ulabel{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);padding:4px 6px 0}
+.ulabel b{color:var(--ink);font-size:15px}
+.unit.rail .bar{display:block;height:7px;border-radius:4px;background:linear-gradient(#C9C3BB,var(--rod));margin:0 2px;box-shadow:0 2px 2px rgba(0,0,0,.12)}
+.hangers{display:flex;gap:10px;padding:0 10px;margin-top:-3px;min-height:104px;align-items:flex-start;overflow:hidden}
+.hanger{display:flex;flex-direction:column;align-items:center;width:64px;flex:none;color:var(--rod)}
+.hanger svg{width:34px;height:20px;display:block}
+.hanger .hook svg{margin-bottom:-3px}
+.hanger img{width:64px;height:84px;object-fit:cover;border-radius:8px}
+.unit.rail .more{width:52px;height:52px;margin-top:22px}
+.unit.empty .hanger{opacity:.5}
+.unit.rail.empty .hangers{min-height:30px}
+.unit.empty .stack{min-height:26px}
+.stack{display:flex;gap:6px;align-items:flex-end;padding:0 8px;min-height:60px;overflow:hidden}
+.stack img{width:54px;height:54px;object-fit:cover;border-radius:8px;flex:none}
+.unit.shoes .stack img{width:72px;height:50px}
+.stack .more{width:44px;height:44px;flex:none}
+.emptytxt{color:var(--muted);font-size:13px;padding:0 4px 8px;opacity:.8}
+.plank{display:flex;justify-content:space-between;align-items:center;gap:8px;height:30px;margin-top:2px;background:var(--wood);border-radius:3px;padding:0 10px;font-size:14px;color:var(--plank-ink);box-shadow:0 3px 0 var(--wood-dark)}
+.unit.shoes .plank{transform:perspective(300px) rotateX(18deg);transform-origin:top}
+.drawers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.unit.drawer{margin:0;background:var(--wood);border-radius:6px;padding:12px 6px 10px;box-shadow:0 3px 0 var(--wood-dark),inset 0 0 0 2px rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--plank-ink)}
+.unit.drawer .handle{width:46px;height:7px;border-radius:4px;background:var(--rod);margin-bottom:6px;box-shadow:0 1px 1px rgba(0,0,0,.2)}
+.unit.drawer small{font-size:13px;opacity:.75}
+.unit.drawer.open{transform:translateY(6px) scale(1.04);box-shadow:0 10px 16px rgba(0,0,0,.18)}
+@media (prefers-reduced-motion:reduce){.unit,.unit.drawer.open{transition:none;transform:none}}
+.addsec{display:block;width:100%;margin-top:10px;border:1.5px dashed var(--wood-dark);background:none;border-radius:10px;padding:12px;color:var(--muted);font-weight:700}
+.unithead{max-width:640px;margin:4px auto 0;padding:0 16px;display:flex;flex-direction:column;gap:6px}
+.unithead h2{font-family:"Secular One",sans-serif;font-weight:400;font-size:26px;margin:0;line-height:1.1}
+.unithead span{color:var(--muted);font-size:14px}
+.backbtn{align-self:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:15px}
+.tag.winter{background:#DDEBFA;color:#25609E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.winter{background:#1D2E44;color:#9CC4F0}}
+:root[data-theme="dark"] .tag.winter{background:#1D2E44;color:#9CC4F0}
+.chip.winterchip[aria-pressed="true"]{background:#25609E;border-color:#25609E;color:#fff}
+.look.stored{border:1.5px dashed #8FB5DE}
+.lookacts{display:flex;gap:10px;align-items:center}
+.archhead{background:var(--surface);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.archhead p{margin:0;color:var(--muted);font-size:15px}
+.hint{width:calc(100% - 32px);max-width:608px;margin:10px auto 0;background:#DDEBFA;color:#173E66;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hint{background:#1D2E44;color:#DCEAF9}}
+:root[data-theme="dark"] .hint{background:#1D2E44;color:#DCEAF9}
+.hint p{margin:0;font-weight:600}
+.hint > div{display:flex;gap:14px;align-items:center}
+.btn.small{padding:8px 16px;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .field{display:block;margin-bottom:12px}
 .field span{display:block;font-size:15px;color:var(--muted);margin-bottom:6px}
 .field input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -223,6 +289,9 @@ const MAX_SIDE = 800;      // photo size in pixels (long side)
 const QUALITY = 0.72;      // photo compression
 
 /* ===== categories ===== */
+const DEFAULT_PLACE = {tops:'shelf', bottoms:'shelf', dresses:'rail', shoes:'shoes', outer:'rail', acc:'drawer'};
+const PLACES = [['rail','מוט תלייה'],['shelf','מדף'],['drawer','מגירות'],['shoes','מדף נעליים']];
+const DEFAULT_OCC = ['משרד','אירוע','יציאה עם חברות'];
 const DEFAULT_CATS = [
   {key:'tops', name:'חלק עליון', one:'חלק עליון', subs:[['tank','גופייה','גופיות'],['shirt','חולצה','חולצות'],['sweater','סוודר','סוודרים']]},
   {key:'bottoms', name:'חלק תחתון', one:'חלק תחתון', subs:[['jeans','ג׳ינס','ג׳ינסים'],['pants','מכנסיים','מכנסיים'],['skirt','חצאית','חצאיות']]},
@@ -239,6 +308,7 @@ function applyCats(list){
     const c = CATS.find(x => x.key === def.key); if(!c || c.custom) continue;
     for(const sub of def.subs) if(!c.subs.some(x => x[0] === sub[0]) && !(c.removed||[]).includes(sub[0])) c.subs.push(sub.slice());
   }
+  for(const c of CATS) if(!c.place) c.place = DEFAULT_PLACE[c.key] || 'shelf';
 }
 const catBy = k => CATS.find(c => c.key === k);
 function slotLabel(slot){
@@ -367,7 +437,8 @@ async function ensureDataFile(){
 const store = { items:[], looks:[], templates:[], updatedAt:0 };
 Object.assign(store, lsGet('closet.data', {}));
 applyCats(store.categories);
-const snapshot = () => ({version:1, categories:CATS, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
+if(!Array.isArray(store.occasions)) store.occasions = DEFAULT_OCC.slice();
+const snapshot = () => ({version:1, categories:CATS, occasions:store.occasions, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
 const sortNew = arr => arr.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
 let syncState = 'idle';   // idle | syncing | ok | error
 
@@ -379,7 +450,7 @@ async function sync(){
     const r = await api(`${DRIVE}/${meta.dataFileId}?alt=media`);
     const j = await r.json();
     if((j.updatedAt||0) >= (store.updatedAt||0)){
-      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0; applyCats(j.categories);
+      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0; applyCats(j.categories); store.occasions = Array.isArray(j.occasions) ? j.occasions : DEFAULT_OCC.slice();
       lsSet('closet.data', snapshot());
     } else {
       await saveData(false);
@@ -470,13 +541,14 @@ async function deleteItem(it){
 }
 
 /* ===== ui state ===== */
-const ui = { tab:'closet', cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
+const ui = { tab:'closet', mode:'wardrobe', unit:null, occ:'all', lookView:'active', cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
 const allTemplates = () => [...BUILTIN.filter(t => t.slots.every(sl => catBy(sl.split('/')[0]))), ...store.templates];
 const view = document.getElementById('view');
 const fab = document.getElementById('fab');
 const hasLocalData = () => store.items.length || store.looks.length || store.templates.length || meta.folderId;
 
 function setTab(t){
+  if(t === 'closet' && ui.tab === 'closet') ui.unit = null;
   ui.tab = t;
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab===t ? 'page' : 'false'));
   if(t==='mix' && !ui.picks.length) rollAll();
@@ -515,13 +587,91 @@ function renderWelcome(){
 
 /* ===== closet ===== */
 const filtered = () => store.items.filter(it => (ui.cat==='all' || it.cat===ui.cat) && (ui.sub==='all' || it.sub===ui.sub));
-function renderCloset(){
+const subKeyOf = (it, cat) => cat.subs.some(x => x[0] === it.sub) ? it.sub : '';
+function unitItems(u){
+  const cat = catBy(u.cat); if(!cat) return [];
+  return store.items.filter(it => it.cat === u.cat && (u.sub === null || subKeyOf(it, cat) === u.sub));
+}
+function unitsOf(cat){
+  if(!cat.subs.length) return [{cat:cat.key, sub:null, name:cat.name}];
+  const us = cat.subs.map(sb => ({cat:cat.key, sub:sb[0], name:sb[2] || sb[1]}));
+  if(store.items.some(it => it.cat === cat.key && subKeyOf(it, cat) === '')) us.push({cat:cat.key, sub:'', name:'אחר'});
+  return us;
+}
+function openUnit(u){
+  ui.unit = u; ui.cat = u.cat; ui.sub = u.sub ? u.sub : 'all';
+  render(); window.scrollTo(0,0);
+}
+function closeUnit(){ ui.unit = null; ui.cat = 'all'; ui.sub = 'all'; render(); }
+const countText = n => n ? (n === 1 ? 'פריט אחד' : `${n} פריטים`) : 'ריק';
+const HOOK = '<svg viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 1v3"/><path d="M15 4 2 16h26L15 4z"/></svg>';
+
+function unitEl(cat, u){
+  const its = unitItems(u), n = its.length, max = cat.place === 'rail' ? 4 : 5;
+  const shown = its.slice(0, max), more = n - shown.length;
+  const label = h('div',{class:'ulabel'}, h('b',{}, u.name), h('span',{}, countText(n)));
+  const attrs = {class:`unit ${cat.place}${n ? '' : ' empty'}`, 'aria-label':`${u.name}, ${countText(n)}`};
+  if(cat.place === 'drawer'){
+    const b = h('button', {...attrs, onclick:() => { b.classList.add('open'); setTimeout(() => openUnit(u), 170); }},
+      h('span',{class:'handle'}), h('b',{}, u.name), h('small',{}, countText(n)));
+    return b;
+  }
+  if(cat.place === 'rail'){
+    const hangers = h('div',{class:'hangers'});
+    if(!n) for(let i=0;i<3;i++) hangers.append(h('span',{class:'hanger', html:HOOK}));
+    for(const it of shown) hangers.append(h('span',{class:'hanger'}, h('span',{class:'hook', html:HOOK}), photo(it, {alt:'', loading:'lazy'})));
+    if(more > 0) hangers.append(h('span',{class:'more'}, '+' + more));
+    return h('button', {...attrs, onclick:() => openUnit(u)}, h('span',{class:'bar'}), hangers, label);
+  }
+  const stack = h('div',{class:'stack'});
+  for(const it of shown) stack.append(photo(it, {alt:'', loading:'lazy'}));
+  if(more > 0) stack.append(h('span',{class:'more'}, '+' + more));
+  if(!n) stack.append(h('span',{class:'emptytxt'}, 'עוד אין כאן כלום'));
+  return h('button', {...attrs, onclick:() => openUnit(u)}, stack, h('div',{class:'plank'}, h('b',{}, u.name), h('span',{}, countText(n))));
+}
+
+function renderWardrobe(){
+  const cab = h('div',{class:'cabinet'});
+  for(const cat of CATS){
+    const sec = h('section',{class:'ward-sec'});
+    const n = store.items.filter(it => it.cat === cat.key).length;
+    sec.append(h('div',{class:'ward-label'}, h('span',{}, cat.name), h('button',{class:'linkbtn small', onclick:() => openUnit({cat:cat.key, sub:null, name:cat.name})}, n ? `הכל (${n})` : '')));
+    const units = unitsOf(cat);
+    if(cat.place === 'drawer'){ const g = h('div',{class:'drawers'}); units.forEach(u => g.append(unitEl(cat, u))); sec.append(g); }
+    else units.forEach(u => sec.append(unitEl(cat, u)));
+    cab.append(sec);
+  }
+  cab.append(h('button',{class:'addsec', onclick:() => openCatEditor(null, () => render())}, '+ מקום חדש בארון'));
+  return h('div',{class:'wardrobe'}, h('div',{class:'crown'}), cab, h('div',{class:'feet'}, h('span'), h('span')));
+}
+
+function renderUnit(){
+  const u = ui.unit, list = unitItems(u), cat = catBy(u.cat);
   const frag = document.createDocumentFragment();
-  if(!store.items.length){
-    frag.append(h('div',{class:'empty'},
-      h('h2',{},'הארון עוד ריק'),
-      h('p',{},'צלמי את הבגדים שלך, פריט אחרי פריט, ובחרי לכל אחד קטגוריה. הכי יפה על רקע חלק ובאור יום.'),
-      h('button',{class:'btn accent', onclick:openAdd},'הוסיפי את הבגד הראשון')));
+  frag.append(h('div',{class:'unithead'},
+    h('button',{class:'backbtn', onclick:closeUnit}, '→ לארון'),
+    h('div',{}, h('h2',{}, u.sub === null || !cat ? u.name : `${u.name}`), h('span',{}, (cat && u.sub !== null ? cat.name + ', ' : '') + countText(list.length)))));
+  if(!list.length) frag.append(h('div',{class:'empty'}, h('p',{},'עוד אין כאן בגדים.'), h('button',{class:'btn accent', onclick:openAdd},'הוסיפי לכאן')));
+  else {
+    const g = h('div',{class:'grid'});
+    list.forEach((it, i) => g.append(h('button',{class:'tile', 'aria-label':itemLabel(it), onclick:() => openViewer(list, i)}, photo(it, {alt:'', loading:'lazy'}))));
+    frag.append(g);
+  }
+  return frag;
+}
+
+function renderCloset(){
+  if(ui.unit && catBy(ui.unit.cat)) return renderUnit();
+  ui.unit = null;
+  const frag = document.createDocumentFragment();
+  if(store.items.length){
+    frag.append(h('div',{class:'seg', role:'group', 'aria-label':'תצוגה'},
+      h('button',{'aria-pressed':String(ui.mode==='wardrobe'), onclick:() => { ui.mode='wardrobe'; ui.cat='all'; ui.sub='all'; render(); }},'ארון'),
+      h('button',{'aria-pressed':String(ui.mode==='all'), onclick:() => { ui.mode='all'; render(); }},'כל הפריטים')));
+  }
+  if(ui.mode === 'wardrobe' || !store.items.length){
+    if(!store.items.length) frag.append(h('p',{class:'note', style:'text-align:center;margin:6px auto 0'},'הארון עוד ריק. לחצי על + כדי לצלם את הבגד הראשון, או על מדף כדי להוסיף אליו.'));
+    frag.append(renderWardrobe());
     return frag;
   }
   const rail = h('div',{class:'rail', role:'group', 'aria-label':'קטגוריות'});
@@ -651,7 +801,7 @@ function openAdd(){
     if(authLost) toast(`נשמרו ${ok} פריטים. התחברי שוב לגוגל כדי להוסיף את השאר.`);
     else if(ok < state.files.length) toast(`${state.files.length-ok} תמונות לא נשמרו. נסי להעלות אותן שוב.`);
     else toast(`${ok > 1 ? ok + ' פריטים נוספו' : 'הפריט נוסף'} לארון (${fmtKB(bytes)} בדרייב)`);
-    ui.cat = state.cat; ui.sub = 'all';
+    if(!ui.unit){ ui.cat = state.cat; ui.sub = 'all'; }
     closeSheet(); render();
   };
   openSheet([
@@ -717,7 +867,7 @@ function renderMix(){
     out.append(h('div',{class:cls}, pic,
       h('div',{class:'meta'},
         h('div',{}, h('div',{class:'lbl'}, slotLabel(slot)), h('div',{class:'sub'}, count ? `${count} אפשרויות בארון` : 'הוסיפי כדי שיופיע כאן')),
-        it ? h('div',{class:'acts'}, lockBtn, again) : h('button',{class:'linkbtn', onclick:() => { const [c,s] = slot.split('/'); ui.cat=c; ui.sub=s||'all'; setTab('closet'); openAdd(); }}, 'הוספה לארון'))));
+        it ? h('div',{class:'acts'}, lockBtn, again) : h('button',{class:'linkbtn', onclick:() => { const [c,s] = slot.split('/'); setTab('closet'); ui.unit = {cat:c, sub:s||null, name:slotLabel(slot)}; ui.cat=c; ui.sub=s||'all'; render(); openAdd(); }}, 'הוספה לארון'))));
   });
   frag.append(out);
   const shuffle = h('button',{class:'btn accent', onclick:() => { rollAll(); render(); }});
@@ -735,8 +885,86 @@ async function saveLook(){
   const items = ui.picks.filter(Boolean); if(!items.length) return;
   const sig = items.join('|');
   if(store.looks.some(l => (l.items||[]).join('|')===sig)){ toast('הלוק הזה כבר שמור'); return; }
-  store.looks.unshift({id:uid('l'), name:tplName(currentTpl()), items, createdAt:Date.now()});
-  toast('הלוק נשמר ללוקים השמורים'); render(); await saveData();
+  openLookSheet(null, items);
+}
+function occPicker(sel){
+  const box = h('div',{class:'chips'});
+  const draw = () => {
+    box.replaceChildren(...store.occasions.map(o => h('button',{class:'chip', 'aria-pressed':String(sel.has(o)), onclick:() => { sel.has(o) ? sel.delete(o) : sel.add(o); draw(); }}, o)),
+      h('button',{class:'chip', onclick:() => openOccName(null, nm => { sel.add(nm); draw(); })},'+ חדשה'));
+  };
+  draw(); return box;
+}
+function openLookSheet(look, items){
+  const isNew = !look;
+  const its = (isNew ? items : look.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
+  const sel = new Set(isNew ? (ui.occ !== 'all' && !ui.occ.startsWith('_') ? [ui.occ] : []) : (look.occasions||[]));
+  const st = {winter: isNew ? ui.occ === '_winter' : !!look.winter};
+  const winterBtn = h('button',{class:'chip winterchip'});
+  const drawWinter = () => { winterBtn.setAttribute('aria-pressed', String(st.winter)); winterBtn.textContent = '❄ לוק חורף'; };
+  winterBtn.onclick = () => { st.winter = !st.winter; drawWinter(); }; drawWinter();
+  const name = h('input',{type:'text', maxlength:'40', value: isNew ? '' : (look.name||''), placeholder: isNew ? tplName(currentTpl()) : 'שם ללוק'});
+  const save = h('button',{class:'btn accent'}, isNew ? 'שמירת הלוק' : 'שמירה');
+  save.onclick = async () => {
+    const nm = String(name.value||'').trim().slice(0,40);
+    const occ = store.occasions.filter(o => sel.has(o));
+    if(isNew) store.looks.unshift({id:uid('l'), name: nm || tplName(currentTpl()), items, occasions:occ, winter:st.winter, createdAt:Date.now()});
+    else Object.assign(look, {name: nm || look.name, occasions:occ, winter:st.winter || !!look.archived});
+    closeSheet(); render();
+    toast(isNew ? (occ.length ? `הלוק נשמר תחת ${occ.join(', ')}` : 'הלוק נשמר ללוקים השמורים') : 'הלוק עודכן');
+    await saveData();
+  };
+  openSheet([
+    h('h2',{}, isNew ? 'שמירת הלוק' : 'עריכת הלוק'),
+    h('div',{class:'previews'}, ...its.map(it => photo(it))),
+    h('h3',{},'לאיזה אירוע?'), occPicker(sel),
+    h('h3',{},'עונה'), h('div',{class:'chips'}, winterBtn),
+    h('label',{class:'field', style:'margin-top:16px'}, h('span',{},'שם ללוק (לא חובה)'), name),
+    !isNew && h('div',{style:'margin-top:4px'}, h('button',{class:'linkbtn', onclick:() => { closeSheet(); setArchived([look], !look.archived); }}, look.archived ? 'להוציא מארכיון החורף' : '❄ לאחסן בארכיון החורף')),
+    !isNew && h('div',{}, h('button',{class:'linkbtn danger', onclick:async () => { if(!confirm('למחוק את הלוק השמור?')) return; store.looks = store.looks.filter(x => x.id!==look.id); closeSheet(); render(); await saveData(); }},'מחיקת הלוק')),
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'ביטול'), save),
+  ]);
+}
+function openOccName(old, onSaved){
+  const inp = h('input',{type:'text', maxlength:'30', value:old||'', placeholder:'למשל: דייט, חופשה, ראיון עבודה'});
+  const save = h('button',{class:'btn accent'}, old ? 'שמירה' : 'הוספה');
+  save.onclick = async () => {
+    const nm = clean(inp.value);
+    if(!nm){ inp.focus(); return; }
+    if(nm !== old && store.occasions.includes(nm)){ toast('כבר יש קטגוריה בשם הזה'); return; }
+    if(old){
+      store.occasions = store.occasions.map(o => o===old ? nm : o);
+      store.looks.forEach(l => { if(l.occasions) l.occasions = l.occasions.map(o => o===old ? nm : o); });
+      if(ui.occ === old) ui.occ = nm;
+    } else store.occasions.push(nm);
+    closeSub(); onSaved && onSaved(nm); render(); await saveData();
+  };
+  openSub([
+    h('h2',{}, old ? 'שינוי שם' : 'קטגוריה חדשה ללוקים'),
+    h('label',{class:'field'}, h('span',{},'שם'), inp),
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSub},'ביטול'), save),
+  ]);
+}
+function openOccManager(){
+  const list = h('div');
+  for(const o of store.occasions){
+    const n = store.looks.filter(l => (l.occasions||[]).includes(o)).length;
+    list.append(h('div',{class:'catrow'},
+      h('div',{}, h('b',{}, o), h('small',{}, n ? `${n} לוקים` : 'אין עדיין לוקים')),
+      h('div',{}, h('button',{class:'linkbtn', onclick:() => openOccName(o, () => openOccManager())},'שינוי שם'),
+        h('button',{class:'linkbtn danger', onclick:async () => {
+          if(!confirm(n ? `למחוק את ${o}? הלוקים עצמם יישארו שמורים.` : `למחוק את ${o}?`)) return;
+          store.occasions = store.occasions.filter(x => x !== o);
+          store.looks.forEach(l => { if(l.occasions) l.occasions = l.occasions.filter(x => x !== o); });
+          if(ui.occ === o) ui.occ = 'all';
+          openOccManager(); render(); await saveData();
+        }},'מחיקה'))));
+  }
+  openSheet([
+    h('h2',{},'קטגוריות לוקים'), list,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:() => { closeSheet(); render(); }},'סגירה'),
+      h('button',{class:'btn accent', onclick:() => openOccName(null, () => openOccManager())},'+ קטגוריה חדשה')),
+  ]);
 }
 function openTemplateBuilder(){
   const slots = [];
@@ -768,6 +996,39 @@ function openTemplateBuilder(){
 }
 
 /* ===== saved looks ===== */
+function lookCard(l){
+  const its = (l.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
+  const d = new Date(l.createdAt||Date.now());
+  const tags = [...(l.winter ? [h('span',{class:'tag winter'}, '❄ חורף')] : []), ...(l.occasions||[]).map(o => h('span',{class:'tag'}, o))];
+  return h('div',{class:'look' + (l.archived ? ' stored' : '')},
+    h('div',{class:'hd'}, h('div',{}, h('b',{}, l.name || 'לוק'), h('br'), h('span',{}, d.toLocaleDateString('he-IL'))),
+      h('div',{class:'lookacts'},
+        l.archived ? h('button',{class:'linkbtn', onclick:() => setArchived([l], false)}, 'להוציא מהארכיון') : null,
+        h('button',{class:'linkbtn', onclick:() => openLookSheet(l)}, 'עריכה'))),
+    tags.length ? h('div',{class:'tags'}, ...tags) : null,
+    its.length ? h('div',{class:'row'}, ...its.map((it, i) => photo(it, {onclick:() => openViewer(its, i)})))
+               : h('p',{class:'note', style:'padding:0'},'הפריטים של הלוק הזה נמחקו מהארון.'));
+}
+async function setArchived(looks, on){
+  if(!looks.length) return;
+  looks.forEach(l => { l.archived = on; if(on) l.winter = true; });
+  render();
+  toast(on ? (looks.length > 1 ? `${looks.length} לוקים אוחסנו בארכיון החורף` : 'הלוק אוחסן בארכיון החורף')
+           : (looks.length > 1 ? `${looks.length} לוקים חזרו מהארכיון` : 'הלוק חזר מהארכיון'));
+  await saveData();
+}
+function seasonHint(active, archived){
+  const m = new Date().getMonth() + 1, y = new Date().getFullYear();
+  const dismissed = lsGet('closet.hint.dismissed', '');
+  const activeWinter = active.filter(l => l.winter);
+  let key = '', text = '', act = null, label = '';
+  if(m >= 4 && m <= 6 && activeWinter.length){ key = `summer-${y}`; text = `הקיץ מגיע. לאחסן את ${activeWinter.length === 1 ? 'לוק החורף' : activeWinter.length + ' לוקי החורף'} בארכיון עד החורף הבא?`; label = 'לאחסן'; act = () => setArchived(activeWinter, true); }
+  else if((m >= 10 || m <= 1) && archived.length){ key = `winter-${m >= 10 ? y : y-1}`; text = `החורף הגיע. להוציא את ${archived.length === 1 ? 'הלוק' : archived.length + ' הלוקים'} מארכיון החורף?`; label = 'להוציא'; act = () => setArchived(archived, false); }
+  if(!act || dismissed === key) return null;
+  return h('div',{class:'hint'}, h('p',{}, text),
+    h('div',{}, h('button',{class:'btn accent small', onclick:act}, label),
+      h('button',{class:'linkbtn', onclick:() => { lsSet('closet.hint.dismissed', key); render(); }}, 'לא עכשיו')));
+}
 function renderLooks(){
   const frag = document.createDocumentFragment();
   if(!store.looks.length){
@@ -776,16 +1037,41 @@ function renderLooks(){
       h('button',{class:'btn accent', onclick:() => setTab('mix')},'לערבוב לוק')));
     return frag;
   }
-  const wrap = h('div',{class:'looks'});
-  for(const l of store.looks){
-    const its = (l.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
-    const d = new Date(l.createdAt||Date.now());
-    wrap.append(h('div',{class:'look'},
-      h('div',{class:'hd'}, h('div',{}, h('b',{}, l.name || 'לוק'), h('br'), h('span',{}, d.toLocaleDateString('he-IL'))),
-        h('button',{class:'linkbtn', onclick:async () => { if(!confirm('למחוק את הלוק השמור?')) return; store.looks = store.looks.filter(x => x.id!==l.id); render(); await saveData(); }}, 'מחיקה')),
-      its.length ? h('div',{class:'row'}, ...its.map((it, i) => photo(it, {onclick:() => openViewer(its, i)})))
-                 : h('p',{class:'note', style:'padding:0'},'הפריטים של הלוק הזה נמחקו מהארון.')));
+  const active = store.looks.filter(l => !l.archived), archived = store.looks.filter(l => l.archived);
+  if(ui.lookView === 'archive' && !archived.length) ui.lookView = 'active';
+  frag.append(h('div',{class:'seg', role:'group', 'aria-label':'תצוגה'},
+    h('button',{'aria-pressed':String(ui.lookView!=='archive'), onclick:() => { ui.lookView='active'; render(); }}, 'הלוקים שלי'),
+    h('button',{'aria-pressed':String(ui.lookView==='archive'), onclick:() => { ui.lookView='archive'; render(); }}, `❄ ארכיון החורף${archived.length ? ' ' + archived.length : ''}`)));
+
+  if(ui.lookView === 'archive'){
+    const wrap = h('div',{class:'looks'});
+    wrap.append(h('div',{class:'archhead'},
+      h('p',{}, 'כאן מחכים לוקי החורף עד שיתקרר. הם לא מופיעים ברשימה הרגילה.'),
+      h('button',{class:'btn ghost', onclick:() => { setArchived(archived, false); ui.lookView='active'; }}, archived.length === 1 ? 'להוציא מהארכיון' : 'להוציא את כולם')));
+    archived.forEach(l => wrap.append(lookCard(l)));
+    frag.append(wrap);
+    return frag;
   }
+
+  const hint = seasonHint(active, archived); if(hint) frag.append(hint);
+  const rail = h('div',{class:'rail', role:'group', 'aria-label':'סינון לפי אירוע'});
+  const cnt = o => active.filter(l => (l.occasions||[]).includes(o)).length;
+  rail.append(h('button',{class:'chip','aria-pressed':String(ui.occ==='all'), onclick:() => { ui.occ='all'; render(); }}, `הכל ${active.length}`));
+  const winterN = active.filter(l => l.winter).length;
+  if(winterN) rail.append(h('button',{class:'chip','aria-pressed':String(ui.occ==='_winter'), onclick:() => { ui.occ='_winter'; render(); }}, `❄ חורף ${winterN}`));
+  for(const o of store.occasions) rail.append(h('button',{class:'chip','aria-pressed':String(ui.occ===o), onclick:() => { ui.occ=o; render(); }}, `${o}${cnt(o) ? ' ' + cnt(o) : ''}`));
+  const none = active.filter(l => !(l.occasions||[]).length).length;
+  if(none) rail.append(h('button',{class:'chip','aria-pressed':String(ui.occ==='_none'), onclick:() => { ui.occ='_none'; render(); }}, `בלי קטגוריה ${none}`));
+  rail.append(h('button',{class:'chip', onclick:openOccManager},'עריכה'));
+  frag.append(rail);
+  if(ui.occ==='_winter' && !winterN) ui.occ = 'all';
+  const shownLooks = active.filter(l => ui.occ==='all' ? true : ui.occ==='_winter' ? l.winter : ui.occ==='_none' ? !(l.occasions||[]).length : (l.occasions||[]).includes(ui.occ));
+  const wrap = h('div',{class:'looks'});
+  if(ui.occ==='_winter' && winterN) wrap.append(h('div',{class:'archhead'},
+    h('p',{}, 'נגמר החורף? אחסני את כל לוקי החורף בארכיון, והוציאי אותם בחורף הבא.'),
+    h('button',{class:'btn ghost', onclick:() => { setArchived(active.filter(l => l.winter), true); ui.occ='all'; }}, winterN === 1 ? 'לאחסן בארכיון' : `לאחסן את כל ה־${winterN}`)));
+  if(!shownLooks.length) wrap.append(h('div',{class:'empty'}, h('p',{}, active.length ? 'עוד אין כאן לוקים. כשתשמרי לוק במסך הלוק הרנדומלי, תוכלי לבחור לו את הקטגוריה הזאת.' : 'כל הלוקים שלך מאוחסנים כרגע בארכיון החורף.'), h('button',{class:'btn ghost', onclick:() => setTab('mix')},'לערבוב לוק')));
+  shownLooks.forEach(l => wrap.append(lookCard(l)));
   frag.append(wrap);
   return frag;
 }
@@ -823,6 +1109,10 @@ function openCatEditor(cat, onSaved){
   const isNew = !cat;
   const name = h('input',{type:'text', value:cat ? cat.name : '', placeholder:'למשל: בגדי ים', maxlength:'30'});
   const one = h('input',{type:'text', value:cat ? cat.one : '', placeholder:'למשל: בגד ים', maxlength:'30'});
+  const st = {place: cat ? cat.place : 'shelf'};
+  const placeBox = h('div',{class:'chips'});
+  const drawPlace = () => placeBox.replaceChildren(...PLACES.map(([k, nm]) => h('button',{class:'chip', 'aria-pressed':String(st.place===k), onclick:() => { st.place = k; drawPlace(); }}, nm)));
+  drawPlace();
   const types = h('div',{class:'typechips'});
   const drawTypes = () => {
     if(!cat) return;
@@ -836,8 +1126,8 @@ function openCatEditor(cat, onSaved){
     if(!nm){ name.focus(); toast('כתבי שם לקטגוריה'); return; }
     if(CATS.some(c => c !== cat && c.name === nm)){ toast('כבר יש קטגוריה בשם הזה'); return; }
     let key;
-    if(isNew){ key = uid('c'); CATS.push({key, name:nm, one:on, subs:[], custom:true}); }
-    else { cat.name = nm; cat.one = on; key = cat.key; }
+    if(isNew){ key = uid('c'); CATS.push({key, name:nm, one:on, subs:[], custom:true, place:st.place}); }
+    else { cat.name = nm; cat.one = on; cat.place = st.place; key = cat.key; }
     closeSub(); render(); onSaved && onSaved(key);
     toast(isNew ? 'הקטגוריה נוספה' : 'הקטגוריה עודכנה');
     await saveData();
@@ -856,7 +1146,8 @@ function openCatEditor(cat, onSaved){
     h('h2',{}, isNew ? 'קטגוריה חדשה' : 'עריכת קטגוריה'),
     h('label',{class:'field'}, h('span',{},'שם הקטגוריה (ברבים, כמו שיופיע בארון)'), name),
     h('label',{class:'field'}, h('span',{},'בלשון יחיד (כמו שיופיע בלוקים)'), one),
-    isNew ? h('p',{class:'note', style:'padding:0'},'אחרי ההוספה אפשר להוסיף לקטגוריה גם סוגים, למשל ביקיני ובגד ים שלם.') : h('div',{}, h('h3',{},'סוגים'), types),
+    h('h3',{},'איך זה ייראה בארון'), placeBox,
+    isNew ? h('p',{class:'note', style:'padding:0;margin-top:12px'},'אחרי ההוספה אפשר להוסיף לקטגוריה גם סוגים, למשל ביקיני ובגד ים שלם.') : h('div',{}, h('h3',{},'סוגים'), types),
     del ? h('div',{style:'margin-top:16px'}, del) : null,
     h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSub},'ביטול'), save),
   ]);
@@ -917,7 +1208,7 @@ function openSettings(){
       h('button',{class:'linkbtn danger', onclick:async () => {
         if(!confirm('להתנתק בטלפון הזה? הבגדים נשארים בדרייב, ויחזרו כשתתחברי שוב.')) return;
         signOutLocal(); meta = {}; localStorage.removeItem('closet.meta'); localStorage.removeItem('closet.data');
-        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0}); applyCats(null); await cacheClear(); urlCache.clear();
+        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0, occasions:DEFAULT_OCC.slice()}); applyCats(null); await cacheClear(); urlCache.clear();
         closeSheet(); render();
       }},'התנתקות')),
     h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'סגירה')),
