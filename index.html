@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הארון שלי</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הארון שלי">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF0F3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --ink:#1E2330; --muted:#6E7482; --line:#D9DCE3;
+  --accent:#D9365E; --accent-ink:#FFFFFF; --accent-soft:#FBE3EA; --shadow:0 1px 0 rgba(30,35,48,.06);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171D; --surface:#1F222A; --ink:#EEF0F3; --muted:#9AA0AD; --line:#2E323C;
+    --accent:#FF5C80; --accent-ink:#1A0910; --accent-soft:#3A1E27; --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171D; --surface:#1F222A; --ink:#EEF0F3; --muted:#9AA0AD; --line:#2E323C;
+  --accent:#FF5C80; --accent-ink:#1A0910; --accent-soft:#3A1E27; --shadow:none; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Assistant","Arial Hebrew","Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+img{max-width:100%;display:block}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+header.top{padding:18px 16px 8px;max-width:640px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+header.top h1{font-family:"Secular One","Assistant",sans-serif;font-weight:400;font-size:34px;line-height:1;margin:0;letter-spacing:-.01em}
+header.top .count{color:var(--muted);font-size:15px}
+
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+
+/* category rail */
+.rail{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 4px;max-width:640px;margin:0 auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:15px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.small{padding:5px 11px;font-size:14px}
+.subrail{padding-top:4px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 16px;max-width:640px;margin:0 auto}
+.tile{aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--surface);position:relative}
+.tile img{width:100%;height:100%;object-fit:cover}
+
+.empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty h2{font-family:"Secular One",sans-serif;font-weight:400;color:var(--ink);font-size:24px;margin:0 0 8px}
+.empty p{margin:0 0 20px}
+
+.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:700;font-size:17px;background:var(--ink);color:var(--bg)}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:700;padding:6px 4px}
+
+.fab{position:fixed;inset-inline-start:auto;left:20px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:34px;line-height:1;box-shadow:0 6px 18px rgba(217,54,94,.35);z-index:20;display:grid;place-items:center}
+.fab[hidden]{display:none}
+
+/* bottom nav */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:30}
+nav.tabs .in{display:flex;max-width:640px;margin:0 auto}
+nav.tabs button{flex:1;border:0;background:none;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--muted)}
+nav.tabs button svg{width:26px;height:26px}
+nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:700}
+
+/* generator */
+.templates{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;max-width:640px;margin:0 auto;scrollbar-width:none}
+.templates::-webkit-scrollbar{display:none}
+.outfit{max-width:640px;margin:8px auto 0;padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.slot{background:var(--surface);border-radius:18px;display:flex;align-items:stretch;overflow:hidden;box-shadow:var(--shadow);min-height:120px}
+.slot .pic{width:42%;max-width:220px;aspect-ratio:3/4;background:var(--bg);border:0;padding:0;flex:none;overflow:hidden}
+.slot .pic img{width:100%;height:100%;object-fit:cover}
+.slot.dress .pic{aspect-ratio:2/3}
+.slot.shoes .pic{aspect-ratio:4/3}
+.slot .meta{flex:1;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.slot .meta .lbl{font-family:"Secular One",sans-serif;font-size:21px;line-height:1.1}
+.slot .meta .sub{color:var(--muted);font-size:14px}
+.slot .acts{display:flex;gap:8px;flex-wrap:wrap}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.iconbtn svg{width:18px;height:18px}
+.iconbtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.slot.missing .pic{display:grid;place-items:center;color:var(--muted);font-size:13px;padding:10px;text-align:center}
+.shufflebar{max-width:640px;margin:14px auto 0;padding:0 16px;display:flex;gap:10px}
+.shufflebar .btn.accent{flex:1;font-size:20px;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.shufflebar .btn.accent svg{width:24px;height:24px}
+@keyframes pop{from{transform:scale(.92);opacity:.2}to{transform:none;opacity:1}}
+.pop{animation:pop .28s ease-out}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+
+/* saved looks */
+.looks{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.look{background:var(--surface);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.look .row{display:flex;gap:6px;overflow-x:auto}
+.look .row img{width:86px;height:114px;object-fit:cover;border-radius:10px;flex:none}
+.look .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.look .hd b{font-size:16px}
+.look .hd span{color:var(--muted);font-size:13px}
+
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(10,12,18,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.scrim[hidden]{display:none}
+.sheet{background:var(--surface);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow-y:auto}
+.sheet h2{font-family:"Secular One",sans-serif;font-weight:400;font-size:24px;margin:0 0 14px}
+.sheet h3{font-size:15px;color:var(--muted);font-weight:600;margin:16px 0 8px}
+.sheet .chips{display:flex;flex-wrap:wrap;gap:8px}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pickrow label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--line);border-radius:16px;padding:22px 8px;font-weight:700;cursor:pointer;text-align:center}
+.pickrow label svg{width:30px;height:30px;color:var(--accent)}
+.pickrow input{position:absolute;opacity:0;width:1px;height:1px}
+.previews{display:flex;gap:8px;overflow-x:auto;margin-top:12px}
+.previews img{width:84px;height:112px;object-fit:cover;border-radius:10px;flex:none}
+.sheet .foot{display:flex;gap:10px;margin-top:20px}
+.sheet .foot .btn{flex:1}
+.slotlist{display:flex;flex-wrap:wrap;gap:8px;min-height:40px;padding:10px;border-radius:12px;background:var(--bg)}
+.slotlist .chip{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.progress{margin-top:12px;color:var(--muted);font-size:15px}
+
+/* viewer */
+.viewer{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column}
+.viewer[hidden]{display:none}
+.viewer .vtop{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff;gap:10px}
+.viewer .vtop button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 14px;font-size:15px}
+.viewer .strip{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.viewer .strip::-webkit-scrollbar{display:none}
+.viewer .frame{flex:none;width:100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:6px}
+.viewer .frame img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.viewer .vbot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));color:#fff;gap:10px}
+.viewer .vbot .cap{font-size:16px}
+.viewer .vbot .cap small{display:block;color:#aab;font-size:13px}
+.viewer .vbot .vacts{display:flex;gap:8px}
+.viewer .vbot button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:9px 13px;font-size:15px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:80;width:max-content;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.note{max-width:640px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-size:13px}
+.loading{padding:60px 20px;text-align:center;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header.top .hbtn{border:0;background:none;padding:6px;margin-inline-start:auto;color:var(--muted);display:grid;place-items:center}
+header.top .hbtn svg{width:26px;height:26px}
+.hbtn[hidden]{display:none!important}
+.status{max-width:640px;margin:0 auto;padding:0 16px 4px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;min-height:22px}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#3BA55C;flex:none}
+.status.off .dot{background:#C9A227}
+.status button{border:0;background:none;color:var(--accent);font-weight:700;padding:2px 0;font-size:14px}
+.welcome{max-width:460px;margin:0 auto;padding:40px 24px;text-align:center}
+.welcome h2{font-family:"Secular One",sans-serif;font-weight:400;font-size:30px;margin:0 0 12px}
+.welcome p{color:var(--muted);margin:0 0 24px}
+.gbtn{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:12px 22px;font-weight:700;font-size:17px}
+.gbtn svg{width:20px;height:20px}
+.tile img,.slot .pic img,.look .row img,.viewer .frame img{background:var(--line)}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow .k{color:var(--muted);font-size:15px}
+.setrow a{color:var(--accent);font-weight:700;text-decoration:none}
+.danger{color:#C2264B}
+</style>
+</head>
+<body>
+<header class="top"><h1>הארון שלי</h1><span class="count" id="count"></span>
+  <button class="hbtn" id="settingsBtn" aria-label="הגדרות" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<div class="status" id="status"></div>
+<main id="view"><div class="loading">פותחת את הארון…</div></main>
+<button class="fab" id="fab" aria-label="הוספת בגדים" hidden>+</button>
+
+<nav class="tabs" id="tabs" aria-label="ניווט" hidden><div class="in">
+  <button data-tab="closet" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5a1.8 1.8 0 1 1 1.8-1.8c0 .9-.6 1.3-1.8 2v1.3"/><path d="M12 8 3 14.5c-.8.6-.4 1.8.6 1.8h16.8c1 0 1.4-1.2.6-1.8L12 8z"/></svg>
+    הארון</button>
+  <button data-tab="mix">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c2 0 3 1 4.2 3l2.6 4c1.2 2 2.2 3 4.2 3H21"/><path d="M3 17h3.5c1.4 0 2.3-.5 3.1-1.5"/><path d="M21 7h-3.5c-1.4 0-2.3.5-3.1 1.5"/><path d="m18.5 4.5 2.5 2.5-2.5 2.5"/><path d="m18.5 14.5 2.5 2.5-2.5 2.5"/></svg>
+    לוק רנדומלי</button>
+  <button data-tab="looks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.3-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.7-7.5 10-7.5 10z"/></svg>
+    לוקים שמורים</button>
+</div></nav>
+
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="דפדוף בבגדים">
+  <div class="vtop"><button id="vclose">סגירה</button><span id="vpos"></span></div>
+  <div class="strip" id="strip"></div>
+  <div class="vbot"><div class="cap" id="vcap"></div><div class="vacts"><button id="vedit">שינוי קטגוריה</button><button id="vdel">מחיקה</button></div></div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+/* ===== settings ===== */
+const CLIENT_ID = '1040446884340-oo3mf928f7unrcli8eboqs09td1kteoc.apps.googleusercontent.com';
+const REDIRECT = 'https://asi4.github.io/closet/';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const FOLDER_NAME = 'הארון שלי';
+const DATA_NAME = 'closet-data.json';
+const MAX_SIDE = 800;      // photo size in pixels (long side)
+const QUALITY = 0.72;      // photo compression
+
+/* ===== categories ===== */
+const CATS = [
+  {key:'tops', name:'חלק עליון', one:'חלק עליון', subs:[['tank','גופייה','גופיות'],['shirt','חולצה','חולצות'],['sweater','סוודר','סוודרים']]},
+  {key:'bottoms', name:'חלק תחתון', one:'חלק תחתון', subs:[['jeans','ג׳ינס','ג׳ינסים'],['pants','מכנסיים','מכנסיים'],['skirt','חצאית','חצאיות']]},
+  {key:'dresses', name:'שמלות', one:'שמלה', subs:[]},
+  {key:'shoes', name:'נעליים', one:'נעליים', subs:[['heels','נעל עקב','עקבים'],['sneakers','סניקרס','סניקרס'],['sandals','סנדלים','סנדלים'],['flats','נעל שטוחה','שטוחות']]},
+  {key:'outer', name:'ז׳קטים ומעילים', one:'ז׳קט או מעיל', subs:[['jacket','ז׳קט','ז׳קטים'],['coat','מעיל','מעילים']]},
+  {key:'acc', name:'אקססוריז', one:'אקססורי', subs:[['bag','תיק','תיקים'],['jewelry','תכשיט','תכשיטים']]},
+];
+const catBy = k => CATS.find(c => c.key === k);
+function slotLabel(slot){
+  const [c,s] = slot.split('/'); const cat = catBy(c); if(!cat) return slot;
+  if(!s) return cat.one; const sub = cat.subs.find(x => x[0]===s); return sub ? sub[1] : cat.one;
+}
+function itemLabel(it){ const cat = catBy(it.cat); if(!cat) return ''; const sub = cat.subs.find(x => x[0]===it.sub); return sub ? sub[1] : cat.one; }
+const matches = (it, slot) => { const [c,s] = slot.split('/'); return it.cat===c && (!s || it.sub===s); };
+const BUILTIN = [
+  {id:'b1', slots:['dresses','shoes/heels']},
+  {id:'b2', slots:['tops/tank','bottoms/jeans','shoes']},
+  {id:'b3', slots:['tops','bottoms','shoes']},
+  {id:'b4', slots:['dresses','outer','shoes']},
+  {id:'b5', slots:['tops','bottoms/skirt','shoes','acc/bag']},
+];
+const tplName = t => t.slots.map(slotLabel).join(' + ');
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+/* ===== small helpers ===== */
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null || v===false) continue;
+    if(k==='class') el.className = v;
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if(k==='html') el.innerHTML = v; /* constant icon markup only */
+    else el.setAttribute(k, v===true ? '' : v);
+  }
+  for(const kid of kids.flat()){ if(kid==null || kid===false) continue; el.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
+  return el;
+}
+const ICON = {
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  unlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',
+  dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  gallery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>',
+  google:'<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',
+};
+let toastT;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(()=> t.hidden = true, 2800); }
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const fmtKB = b => b >= 1024*1024 ? (b/1024/1024).toFixed(1) + ' מגה' : Math.max(1, Math.round(b/1024)) + ' קילובייט';
+
+async function compress(fileOrBlob){
+  let src, w, hgt;
+  try { src = await createImageBitmap(fileOrBlob, {imageOrientation:'from-image'}); w = src.width; hgt = src.height; }
+  catch(e){
+    src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(fileOrBlob); });
+    w = src.naturalWidth; hgt = src.naturalHeight;
+  }
+  const s = Math.min(1, MAX_SIDE / Math.max(w, hgt));
+  const c = document.createElement('canvas'); c.width = Math.round(w*s); c.height = Math.round(hgt*s);
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(src, 0, 0, c.width, c.height);
+  let blob = await new Promise(res => c.toBlob(res, 'image/webp', QUALITY));
+  if(!blob || blob.type !== 'image/webp') blob = await new Promise(res => c.toBlob(res, 'image/jpeg', QUALITY));
+  return blob;
+}
+
+/* ===== Google sign-in (redirect flow, works inside a home-screen app) ===== */
+let auth = lsGet('closet.auth', null);
+const tokenValid = (minMs = 60000) => !!(auth && auth.token && auth.exp - Date.now() > minMs);
+function signIn(){
+  const state = uid('s'); lsSet('closet.state', state);
+  const p = new URLSearchParams({client_id:CLIENT_ID, redirect_uri:REDIRECT, response_type:'token', scope:SCOPE, include_granted_scopes:'true', state});
+  const hint = lsGet('closet.hint', null); if(hint) p.set('login_hint', hint);
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+}
+function readRedirect(){
+  if(!location.hash || location.hash.length < 2) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  const expected = lsGet('closet.state', null);
+  if(p.get('error')){ setTimeout(() => toast('ההתחברות לגוגל בוטלה'), 300); }
+  else if(p.get('access_token') && p.get('state') && p.get('state') === expected){
+    auth = {token:p.get('access_token'), exp: Date.now() + (Number(p.get('expires_in')) || 3600) * 1000};
+    lsSet('closet.auth', auth);
+  }
+  localStorage.removeItem('closet.state');
+  history.replaceState(null, '', location.pathname + location.search);
+}
+function signOutLocal(){ auth = null; localStorage.removeItem('closet.auth'); }
+
+/* ===== Google Drive ===== */
+class AuthError extends Error {}
+async function api(url, opts = {}){
+  if(!tokenValid(5000)) throw new AuthError('no token');
+  const r = await fetch(url, {...opts, headers:{...(opts.headers||{}), Authorization:'Bearer ' + auth.token}});
+  if(r.status === 401){ signOutLocal(); renderStatus(); throw new AuthError('expired'); }
+  if(!r.ok) throw new Error('drive ' + r.status);
+  return r;
+}
+const DRIVE = 'https://www.googleapis.com/drive/v3/files';
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+let meta = lsGet('closet.meta', {});   // {folderId, dataFileId}
+async function findOne(q){
+  const r = await api(`${DRIVE}?q=${encodeURIComponent(q)}&fields=files(id,name)&spaces=drive&pageSize=1`);
+  const j = await r.json(); return j.files && j.files[0] ? j.files[0].id : null;
+}
+async function ensureFolder(){
+  if(meta.folderId){
+    try { const r = await api(`${DRIVE}/${meta.folderId}?fields=id,trashed`); const j = await r.json(); if(!j.trashed) return meta.folderId; } catch(e){ if(e instanceof AuthError) throw e; }
+  }
+  let id = await findOne(`name='${FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  if(!id){
+    const r = await api(DRIVE + '?fields=id', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:FOLDER_NAME, mimeType:'application/vnd.google-apps.folder'})});
+    id = (await r.json()).id;
+  }
+  meta = {folderId:id}; lsSet('closet.meta', meta); return id;
+}
+async function uploadFile(name, blob, mime){
+  const fd = new FormData();
+  fd.append('metadata', new Blob([JSON.stringify({name, parents:[meta.folderId], mimeType:mime})], {type:'application/json'}));
+  fd.append('file', blob);
+  const r = await api(`${UPLOAD}?uploadType=multipart&fields=id,size`, {method:'POST', body:fd});
+  return await r.json();
+}
+async function ensureDataFile(){
+  if(meta.dataFileId) return meta.dataFileId;
+  let id = await findOne(`name='${DATA_NAME}' and '${meta.folderId}' in parents and trashed=false`);
+  if(!id){ id = (await uploadFile(DATA_NAME, new Blob([JSON.stringify(snapshot())], {type:'application/json'}), 'application/json')).id; }
+  meta.dataFileId = id; lsSet('closet.meta', meta); return id;
+}
+
+/* ===== data ===== */
+const store = { items:[], looks:[], templates:[], updatedAt:0 };
+Object.assign(store, lsGet('closet.data', {}));
+const snapshot = () => ({version:1, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
+const sortNew = arr => arr.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+let syncState = 'idle';   // idle | syncing | ok | error
+
+async function sync(){
+  if(!tokenValid()) { renderStatus(); return; }
+  syncState = 'syncing'; renderStatus();
+  try {
+    await ensureFolder(); await ensureDataFile();
+    const r = await api(`${DRIVE}/${meta.dataFileId}?alt=media`);
+    const j = await r.json();
+    if((j.updatedAt||0) >= (store.updatedAt||0)){
+      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0;
+      lsSet('closet.data', snapshot());
+    } else {
+      await saveData(false);
+    }
+    syncState = 'ok';
+  } catch(e){
+    if(e instanceof AuthError){ syncState = 'idle'; }
+    else { console.error(e); syncState = 'error'; meta.dataFileId = null; lsSet('closet.meta', meta); }
+  }
+  render();
+}
+let saveChain = Promise.resolve();
+function saveData(touch = true){
+  if(touch) store.updatedAt = Date.now();
+  lsSet('closet.data', snapshot());
+  saveChain = saveChain.then(async () => {
+    await ensureFolder(); await ensureDataFile();
+    await api(`${UPLOAD}/${meta.dataFileId}?uploadType=media`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(snapshot())});
+  }).catch(e => { console.error(e); toast(e instanceof AuthError ? 'השינוי נשמר בטלפון. התחברי לגוגל כדי לשמור בדרייב.' : 'השמירה בדרייב לא הצליחה. נסי שוב בעוד רגע.'); });
+  return saveChain;
+}
+
+/* ===== photo cache (on this phone) ===== */
+let cacheDB = null;
+function openCache(){
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open('closet-cache', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('photos');
+      r.onsuccess = () => { cacheDB = r.result; res(); }; r.onerror = () => res();
+    } catch(e){ res(); }
+  });
+}
+const cacheGet = id => new Promise(res => { if(!cacheDB) return res(null); try { const q = cacheDB.transaction('photos').objectStore('photos').get(id); q.onsuccess = () => res(q.result||null); q.onerror = () => res(null); } catch(e){ res(null); } });
+const cachePut = (id, blob) => new Promise(res => { if(!cacheDB) return res(); try { const t = cacheDB.transaction('photos','readwrite'); t.objectStore('photos').put(blob, id); t.oncomplete = res; t.onerror = res; } catch(e){ res(); } });
+const cacheDel = id => new Promise(res => { if(!cacheDB) return res(); try { const t = cacheDB.transaction('photos','readwrite'); t.objectStore('photos').delete(id); t.oncomplete = res; t.onerror = res; } catch(e){ res(); } });
+const cacheClear = () => new Promise(res => { if(!cacheDB) return res(); try { const t = cacheDB.transaction('photos','readwrite'); t.objectStore('photos').clear(); t.oncomplete = res; t.onerror = res; } catch(e){ res(); } });
+
+const urlCache = new Map(); const pending = new Map();
+let active = 0; const queue = [];
+const runQueued = fn => new Promise((res, rej) => { queue.push([fn,res,rej]); pump(); });
+function pump(){ while(active < 4 && queue.length){ const [fn,res,rej] = queue.shift(); active++; fn().then(res, rej).finally(() => { active--; pump(); }); } }
+function photoURL(fileId){
+  if(urlCache.has(fileId)) return Promise.resolve(urlCache.get(fileId));
+  if(pending.has(fileId)) return pending.get(fileId);
+  const p = (async () => {
+    let blob = await cacheGet(fileId);
+    if(!blob){
+      if(!tokenValid()) return null;
+      blob = await runQueued(async () => (await api(`${DRIVE}/${fileId}?alt=media`)).blob());
+      await cachePut(fileId, blob);
+    }
+    const u = URL.createObjectURL(blob); urlCache.set(fileId, u); return u;
+  })().catch(() => null).finally(() => pending.delete(fileId));
+  pending.set(fileId, p); return p;
+}
+function photo(it, attrs = {}){
+  const img = h('img', {alt:itemLabel(it), ...attrs});
+  if(urlCache.has(it.fileId)) img.src = urlCache.get(it.fileId);
+  else photoURL(it.fileId).then(u => { if(u) img.src = u; });
+  return img;
+}
+
+/* ===== actions ===== */
+function needAuth(minutes){
+  if(tokenValid(minutes*60000)) return false;
+  openSheet([
+    h('h2',{},'צריך להתחבר שוב'),
+    h('p',{style:'margin:0 0 8px;color:var(--muted)'},'כדי לשמור שינויים בדרייב, גוגל מבקשת לאשר את ההתחברות מחדש מדי פעם. זה לוקח כמה שניות.'),
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'לא עכשיו'), h('button',{class:'btn accent', onclick:signIn},'התחברות לגוגל')),
+  ]);
+  return true;
+}
+async function addItem(blob, cat, sub){
+  const id = uid('i');
+  const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+  const f = await uploadFile(`${cat}${sub ? '-' + sub : ''}-${id}.${ext}`, blob, blob.type);
+  await cachePut(f.id, blob);
+  const it = {id, cat, sub, fileId:f.id, size:Number(f.size) || blob.size, createdAt:Date.now()};
+  store.items.unshift(it);
+  return it;
+}
+async function deleteItem(it){
+  await api(`${DRIVE}/${it.fileId}`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({trashed:true})}).catch(e => { if(e instanceof AuthError) throw e; });
+  await cacheDel(it.fileId);
+  store.items = store.items.filter(x => x.id !== it.id);
+  await saveData();
+}
+
+/* ===== ui state ===== */
+const ui = { tab:'closet', cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
+const allTemplates = () => [...BUILTIN, ...store.templates];
+const view = document.getElementById('view');
+const fab = document.getElementById('fab');
+const hasLocalData = () => store.items.length || store.looks.length || store.templates.length || meta.folderId;
+
+function setTab(t){
+  ui.tab = t;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab===t ? 'page' : 'false'));
+  if(t==='mix' && !ui.picks.length) rollAll();
+  render(); window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+function renderStatus(){
+  const s = document.getElementById('status');
+  if(!hasLocalData() && !tokenValid()){ s.replaceChildren(); return; }
+  s.className = 'status' + (tokenValid() ? '' : ' off');
+  if(!tokenValid()) s.replaceChildren(h('span',{class:'dot'}), 'לא מחוברת לדרייב', h('button',{onclick:signIn},'התחברות'));
+  else if(syncState==='syncing') s.replaceChildren(h('span',{class:'dot'}), 'מסנכרנת עם הדרייב…');
+  else if(syncState==='error') s.replaceChildren(h('span',{class:'dot'}), 'הסנכרון לא הצליח', h('button',{onclick:sync},'לנסות שוב'));
+  else s.replaceChildren(h('span',{class:'dot'}), 'שמור בגוגל דרייב שלך');
+}
+
+function render(){
+  renderStatus();
+  const welcome = !hasLocalData() && !tokenValid();
+  document.getElementById('tabs').hidden = welcome;
+  document.getElementById('settingsBtn').hidden = welcome;
+  const n = store.items.length;
+  document.getElementById('count').textContent = n ? `${n} פריטים` : '';
+  fab.hidden = welcome || ui.tab !== 'closet';
+  if(welcome){ view.replaceChildren(renderWelcome()); return; }
+  view.replaceChildren(ui.tab==='closet' ? renderCloset() : ui.tab==='mix' ? renderMix() : renderLooks());
+}
+function renderWelcome(){
+  const b = h('button',{class:'gbtn', onclick:signIn}); b.append(h('span',{html:ICON.google}), 'התחברות עם Google');
+  return h('div',{class:'welcome'},
+    h('h2',{},'ברוכה הבאה לארון'),
+    h('p',{},'הבגדים והתמונות יישמרו בתיקייה בשם הארון שלי בגוגל דרייב שלך. לאפליקציה תהיה גישה רק לקבצים שהיא עצמה יוצרת.'),
+    b);
+}
+
+/* ===== closet ===== */
+const filtered = () => store.items.filter(it => (ui.cat==='all' || it.cat===ui.cat) && (ui.sub==='all' || it.sub===ui.sub));
+function renderCloset(){
+  const frag = document.createDocumentFragment();
+  if(!store.items.length){
+    frag.append(h('div',{class:'empty'},
+      h('h2',{},'הארון עוד ריק'),
+      h('p',{},'צלמי את הבגדים שלך, פריט אחרי פריט, ובחרי לכל אחד קטגוריה. הכי יפה על רקע חלק ובאור יום.'),
+      h('button',{class:'btn accent', onclick:openAdd},'הוסיפי את הבגד הראשון')));
+    return frag;
+  }
+  const rail = h('div',{class:'rail', role:'group', 'aria-label':'קטגוריות'});
+  rail.append(h('button',{class:'chip','aria-pressed':String(ui.cat==='all'), onclick:() => {ui.cat='all'; ui.sub='all'; render();}},'הכל'));
+  for(const c of CATS){
+    const k = store.items.filter(it => it.cat===c.key).length;
+    rail.append(h('button',{class:'chip','aria-pressed':String(ui.cat===c.key), onclick:() => {ui.cat=c.key; ui.sub='all'; render();}}, `${c.name}${k ? ' ' + k : ''}`));
+  }
+  frag.append(rail);
+  const cat = catBy(ui.cat);
+  if(cat && cat.subs.length){
+    const sr = h('div',{class:'rail subrail', role:'group', 'aria-label':'סוג'});
+    sr.append(h('button',{class:'chip small','aria-pressed':String(ui.sub==='all'), onclick:() => {ui.sub='all'; render();}},'כל ה' + cat.name));
+    for(const [k,, plural] of cat.subs) sr.append(h('button',{class:'chip small','aria-pressed':String(ui.sub===k), onclick:() => {ui.sub=k; render();}}, plural));
+    frag.append(sr);
+  }
+  const list = filtered();
+  if(!list.length) frag.append(h('div',{class:'empty'}, h('p',{},'אין כאן עדיין פריטים.'), h('button',{class:'btn ghost', onclick:openAdd},'הוסיפי לכאן')));
+  else {
+    const g = h('div',{class:'grid'});
+    list.forEach((it, i) => g.append(h('button',{class:'tile', 'aria-label':itemLabel(it), onclick:() => openViewer(list, i)}, photo(it, {alt:'', loading:'lazy'}))));
+    frag.append(g);
+  }
+  return frag;
+}
+
+/* ===== viewer ===== */
+let vList = [], vIndex = 0;
+const viewer = document.getElementById('viewer'), strip = document.getElementById('strip');
+function openViewer(list, i){
+  vList = list; vIndex = i;
+  strip.replaceChildren(...list.map(it => h('div',{class:'frame'}, photo(it))));
+  viewer.hidden = false; document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => { strip.children[i].scrollIntoView({inline:'center', block:'nearest'}); updateViewerCap(); });
+  document.getElementById('vclose').focus();
+}
+function closeViewer(){ viewer.hidden = true; document.body.style.overflow = ''; }
+function updateViewerCap(){
+  const it = vList[vIndex]; if(!it) return;
+  const cat = catBy(it.cat);
+  document.getElementById('vcap').replaceChildren(itemLabel(it), h('small',{}, cat ? cat.name : ''));
+  document.getElementById('vpos').textContent = `${vIndex+1} מתוך ${vList.length}`;
+}
+strip.addEventListener('scroll', () => {
+  const w = strip.clientWidth; if(!w) return;
+  const i = Math.round(Math.abs(strip.scrollLeft) / w);
+  if(i !== vIndex && i < vList.length){ vIndex = i; updateViewerCap(); }
+}, {passive:true});
+document.getElementById('vclose').onclick = closeViewer;
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape'){ if(!viewer.hidden) closeViewer(); else closeSheet(); }
+  if(!viewer.hidden && (e.key==='ArrowLeft' || e.key==='ArrowRight')){
+    const next = Math.max(0, Math.min(vList.length-1, vIndex + (e.key==='ArrowLeft' ? 1 : -1)));
+    strip.children[next].scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+  }
+});
+document.getElementById('vdel').onclick = async () => {
+  const it = vList[vIndex]; if(!it) return;
+  if(needAuth(1)) { closeViewer(); return; }
+  if(!confirm('למחוק את הפריט מהארון? התמונה תעבור לפח של הדרייב.')) return;
+  try { await deleteItem(it); toast('הפריט נמחק'); closeViewer(); render(); }
+  catch(e){ toast('המחיקה לא הצליחה. נסי שוב.'); }
+};
+document.getElementById('vedit').onclick = () => { const it = vList[vIndex]; if(!it) return; closeViewer(); openCategorySheet(it); };
+
+/* ===== sheets ===== */
+const scrim = document.getElementById('scrim'), sheet = document.getElementById('sheet');
+let sheetBusy = false;
+function openSheet(nodes){ sheet.replaceChildren(...nodes); scrim.hidden = false; document.body.style.overflow='hidden'; }
+function closeSheet(){ if(sheetBusy) return; scrim.hidden = true; document.body.style.overflow=''; }
+scrim.addEventListener('click', e => { if(e.target===scrim) closeSheet(); });
+
+function categoryPicker(state, onChange){
+  const box = h('div');
+  const draw = () => {
+    box.replaceChildren(h('h3',{},'קטגוריה'));
+    const cc = h('div',{class:'chips'});
+    for(const c of CATS) cc.append(h('button',{class:'chip','aria-pressed':String(state.cat===c.key), onclick:() => {state.cat=c.key; state.sub=''; draw(); onChange();}}, c.name));
+    box.append(cc);
+    const cat = catBy(state.cat);
+    if(cat && cat.subs.length){
+      box.append(h('h3',{},'סוג'));
+      const sc = h('div',{class:'chips'});
+      for(const [k, one] of cat.subs) sc.append(h('button',{class:'chip','aria-pressed':String(state.sub===k), onclick:() => {state.sub=k; draw(); onChange();}}, one));
+      sc.append(h('button',{class:'chip','aria-pressed':String(state.sub===''), onclick:() => {state.sub=''; draw(); onChange();}}, 'אחר'));
+      box.append(sc);
+    }
+  };
+  draw(); return box;
+}
+
+function openAdd(){
+  if(needAuth(10)) return;
+  const state = { files:[], cat: ui.cat!=='all' ? ui.cat : '', sub: ui.sub!=='all' ? ui.sub : '' };
+  const previews = h('div',{class:'previews'});
+  const progress = h('div',{class:'progress', 'aria-live':'polite'});
+  const save = h('button',{class:'btn accent', disabled:true},'הוסיפי לארון');
+  const refresh = () => {
+    save.disabled = !state.files.length || !state.cat;
+    save.textContent = state.files.length > 1 ? `הוסיפי ${state.files.length} פריטים לארון` : 'הוסיפי לארון';
+  };
+  const onFiles = e => {
+    state.files.push(...[...e.target.files].filter(f => !f.type || f.type.startsWith('image/'))); e.target.value = '';
+    previews.replaceChildren(...state.files.map(f => h('img',{src:URL.createObjectURL(f), alt:''})));
+    refresh();
+  };
+  const camIn = h('input',{type:'file', accept:'image/*', capture:'environment', onchange:onFiles});
+  const galIn = h('input',{type:'file', accept:'image/*', multiple:true, onchange:onFiles});
+  const pick = h('div',{class:'pickrow'},
+    h('label',{}, h('span',{html:ICON.cam}), 'צילום', camIn),
+    h('label',{}, h('span',{html:ICON.gallery}), 'מהגלריה', galIn));
+  save.onclick = async () => {
+    sheetBusy = true; save.disabled = true;
+    let ok = 0, bytes = 0, authLost = false;
+    for(let i=0;i<state.files.length;i++){
+      progress.textContent = `שומרת ${i+1} מתוך ${state.files.length}…`;
+      try { const blob = await compress(state.files[i]); const it = await addItem(blob, state.cat, state.sub); ok++; bytes += it.size; }
+      catch(e){ console.error(e); if(e instanceof AuthError){ authLost = true; break; } }
+    }
+    if(ok) await saveData();
+    sheetBusy = false;
+    if(authLost) toast(`נשמרו ${ok} פריטים. התחברי שוב לגוגל כדי להוסיף את השאר.`);
+    else if(ok < state.files.length) toast(`${state.files.length-ok} תמונות לא נשמרו. נסי להעלות אותן שוב.`);
+    else toast(`${ok > 1 ? ok + ' פריטים נוספו' : 'הפריט נוסף'} לארון (${fmtKB(bytes)} בדרייב)`);
+    ui.cat = state.cat; ui.sub = 'all';
+    closeSheet(); render();
+  };
+  openSheet([
+    h('h2',{},'הוספת בגדים'),
+    pick, previews,
+    h('p',{class:'note', style:'padding:0;margin-top:10px'},'מהגלריה אפשר לבחור כמה תמונות יחד מאותה קטגוריה.'),
+    categoryPicker(state, refresh),
+    progress,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'ביטול'), save),
+  ]);
+}
+
+function openCategorySheet(it){
+  const state = {cat:it.cat, sub:it.sub||''};
+  const save = h('button',{class:'btn accent'},'שמירה');
+  save.onclick = async () => {
+    Object.assign(it, {cat:state.cat, sub:state.sub}); closeSheet(); render();
+    await saveData(); toast('הקטגוריה עודכנה');
+  };
+  openSheet([
+    h('h2',{},'שינוי קטגוריה'),
+    photo(it, {style:'width:110px;height:146px;object-fit:cover;border-radius:12px'}),
+    categoryPicker(state, () => {}),
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'ביטול'), save),
+  ]);
+}
+
+/* ===== random outfit ===== */
+function currentTpl(){ return allTemplates().find(t => t.id===ui.tplId) || BUILTIN[0]; }
+function pickFor(slot, prevId){
+  let cands = store.items.filter(it => matches(it, slot));
+  if(cands.length > 1 && prevId) cands = cands.filter(it => it.id !== prevId);
+  return cands.length ? cands[Math.floor(Math.random()*cands.length)].id : null;
+}
+function rollAll(){
+  const t = currentTpl();
+  if(ui.locks.length !== t.slots.length){ ui.locks = t.slots.map(() => false); ui.picks = t.slots.map(() => null); }
+  ui.picks = t.slots.map((s, i) => ui.locks[i] && ui.picks[i] ? ui.picks[i] : pickFor(s, ui.picks[i]));
+}
+function chooseTpl(id){ ui.tplId = id; ui.locks = []; ui.picks = []; rollAll(); render(); }
+
+function renderMix(){
+  const frag = document.createDocumentFragment();
+  const t = currentTpl();
+  if(ui.picks.length !== t.slots.length) rollAll();
+  const tr = h('div',{class:'templates', role:'group', 'aria-label':'סוג הלוק'});
+  for(const tp of allTemplates()) tr.append(h('button',{class:'chip','aria-pressed':String(tp.id===t.id), onclick:() => chooseTpl(tp.id)}, tplName(tp)));
+  tr.append(h('button',{class:'chip', onclick:openTemplateBuilder},'+ לוק משלך'));
+  frag.append(tr);
+  const out = h('div',{class:'outfit'});
+  t.slots.forEach((slot, i) => {
+    const it = store.items.find(x => x.id===ui.picks[i]);
+    const cls = 'slot' + (slot.startsWith('dresses') ? ' dress' : slot.startsWith('shoes') ? ' shoes' : '') + (it ? '' : ' missing');
+    const pic = it
+      ? h('button',{class:'pic', 'aria-label':'הצגה במסך מלא', onclick:() => openViewer([it], 0)}, photo(it, {class:'pop'}))
+      : h('div',{class:'pic'}, 'אין עדיין ' + slotLabel(slot) + ' בארון');
+    const locked = !!ui.locks[i];
+    const lockBtn = h('button',{class:'iconbtn','aria-pressed':String(locked), onclick:() => { ui.locks[i] = !ui.locks[i]; render(); }});
+    lockBtn.append(h('span',{html: locked ? ICON.lock : ICON.unlock}), locked ? 'נעול' : 'נעלי');
+    const again = h('button',{class:'iconbtn', disabled: locked || null, onclick:() => { ui.picks[i] = pickFor(slot, ui.picks[i]); render(); }});
+    again.append(h('span',{html:ICON.dice}), 'רק את זה');
+    const count = store.items.filter(x => matches(x, slot)).length;
+    out.append(h('div',{class:cls}, pic,
+      h('div',{class:'meta'},
+        h('div',{}, h('div',{class:'lbl'}, slotLabel(slot)), h('div',{class:'sub'}, count ? `${count} אפשרויות בארון` : 'הוסיפי כדי שיופיע כאן')),
+        it ? h('div',{class:'acts'}, lockBtn, again) : h('button',{class:'linkbtn', onclick:() => { const [c,s] = slot.split('/'); ui.cat=c; ui.sub=s||'all'; setTab('closet'); openAdd(); }}, 'הוספה לארון'))));
+  });
+  frag.append(out);
+  const shuffle = h('button',{class:'btn accent', onclick:() => { rollAll(); render(); }});
+  shuffle.append(h('span',{html:ICON.dice}), 'ערבבי');
+  frag.append(h('div',{class:'shufflebar'}, shuffle, h('button',{class:'btn ghost', disabled:!ui.picks.some(Boolean) || null, onclick:saveLook}, 'שמירה')));
+  if(!BUILTIN.find(b => b.id===t.id)){
+    frag.append(h('p',{class:'note', style:'text-align:center;margin-top:14px'}, h('button',{class:'linkbtn', onclick:async () => {
+      if(!confirm('למחוק את סוג הלוק הזה?')) return;
+      store.templates = store.templates.filter(x => x.id !== t.id); chooseTpl('b1'); await saveData();
+    }}, 'מחיקת סוג הלוק הזה')));
+  }
+  return frag;
+}
+async function saveLook(){
+  const items = ui.picks.filter(Boolean); if(!items.length) return;
+  const sig = items.join('|');
+  if(store.looks.some(l => (l.items||[]).join('|')===sig)){ toast('הלוק הזה כבר שמור'); return; }
+  store.looks.unshift({id:uid('l'), name:tplName(currentTpl()), items, createdAt:Date.now()});
+  toast('הלוק נשמר ללוקים השמורים'); render(); await saveData();
+}
+function openTemplateBuilder(){
+  const slots = [];
+  const list = h('div',{class:'slotlist'});
+  const save = h('button',{class:'btn accent', disabled:true},'שמירה');
+  const draw = () => {
+    list.replaceChildren(...(slots.length ? slots.map((s, i) => h('button',{class:'chip', 'aria-label':`הסרת ${slotLabel(s)}`, onclick:() => { slots.splice(i,1); draw(); }}, slotLabel(s) + '  ✕'))
+      : [h('span',{class:'note', style:'padding:4px'},'בחרי פריטים מלמטה, לפי הסדר')]));
+    save.disabled = slots.length < 2;
+  };
+  const opts = h('div');
+  for(const c of CATS){
+    const row = h('div',{class:'chips', style:'margin-bottom:10px'});
+    row.append(h('button',{class:'chip', onclick:() => { if(slots.length<5){ slots.push(c.key); draw(); } }}, c.one + (c.subs.length ? ' (כל סוג)' : '')));
+    for(const [k, one] of c.subs) row.append(h('button',{class:'chip small', onclick:() => { if(slots.length<5){ slots.push(c.key+'/'+k); draw(); } }}, one));
+    opts.append(row);
+  }
+  save.onclick = async () => {
+    const tp = {id:uid('t'), slots:slots.slice(), createdAt:Date.now()};
+    store.templates.unshift(tp); closeSheet(); chooseTpl(tp.id); toast('סוג הלוק נשמר'); await saveData();
+  };
+  draw();
+  openSheet([
+    h('h2',{},'לוק משלך'),
+    h('p',{style:'margin:0 0 10px;color:var(--muted)'},'ממה הלוק מורכב? למשל: חולצה, חצאית, סניקרס ותיק. עד 5 פריטים.'),
+    list, h('h3',{},'פריטים'), opts,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'ביטול'), save),
+  ]);
+}
+
+/* ===== saved looks ===== */
+function renderLooks(){
+  const frag = document.createDocumentFragment();
+  if(!store.looks.length){
+    frag.append(h('div',{class:'empty'}, h('h2',{},'אין עדיין לוקים שמורים'),
+      h('p',{},'כשיוצא לך לוק שאת אוהבת במסך הלוק הרנדומלי, לחצי על שמירה והוא יחכה לך כאן.'),
+      h('button',{class:'btn accent', onclick:() => setTab('mix')},'לערבוב לוק')));
+    return frag;
+  }
+  const wrap = h('div',{class:'looks'});
+  for(const l of store.looks){
+    const its = (l.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
+    const d = new Date(l.createdAt||Date.now());
+    wrap.append(h('div',{class:'look'},
+      h('div',{class:'hd'}, h('div',{}, h('b',{}, l.name || 'לוק'), h('br'), h('span',{}, d.toLocaleDateString('he-IL'))),
+        h('button',{class:'linkbtn', onclick:async () => { if(!confirm('למחוק את הלוק השמור?')) return; store.looks = store.looks.filter(x => x.id!==l.id); render(); await saveData(); }}, 'מחיקה')),
+      its.length ? h('div',{class:'row'}, ...its.map((it, i) => photo(it, {onclick:() => openViewer(its, i)})))
+                 : h('p',{class:'note', style:'padding:0'},'הפריטים של הלוק הזה נמחקו מהארון.')));
+  }
+  frag.append(wrap);
+  return frag;
+}
+
+/* ===== settings, import ===== */
+document.getElementById('settingsBtn').onclick = openSettings;
+function openSettings(){
+  const bytes = store.items.reduce((s, it) => s + (it.size||0), 0);
+  const importIn = h('input',{type:'file', accept:'application/json,.json', class:'sr', onchange:e => { const f = e.target.files[0]; e.target.value=''; if(f) runImport(f); }});
+  openSheet([
+    h('h2',{},'הגדרות'),
+    h('div',{class:'setrow'}, h('span',{class:'k'},'מקום בדרייב'), h('b',{}, `${fmtKB(bytes)} עבור ${store.items.length} פריטים`)),
+    h('div',{class:'setrow'}, h('span',{class:'k'},'התיקייה בדרייב'),
+      meta.folderId ? h('a',{href:`https://drive.google.com/drive/folders/${meta.folderId}`, target:'_blank', rel:'noopener'},'פתיחה בדרייב') : h('span',{class:'k'},'עוד לא נוצרה')),
+    h('div',{class:'setrow'}, h('span',{class:'k'},'סנכרון'),
+      tokenValid() ? h('button',{class:'linkbtn', onclick:() => { closeSheet(); sync(); }},'לסנכרן עכשיו') : h('button',{class:'linkbtn', onclick:signIn},'התחברות לגוגל')),
+    h('div',{class:'setrow'}, h('span',{class:'k'},'מעבר מהאפליקציה הקודמת'),
+      h('label',{class:'linkbtn', style:'cursor:pointer', tabindex:'0'}, 'ייבוא מקובץ', importIn)),
+    h('div',{class:'setrow'}, h('span',{class:'k'},'הטלפון הזה'),
+      h('button',{class:'linkbtn danger', onclick:async () => {
+        if(!confirm('להתנתק בטלפון הזה? הבגדים נשארים בדרייב, ויחזרו כשתתחברי שוב.')) return;
+        signOutLocal(); meta = {}; localStorage.removeItem('closet.meta'); localStorage.removeItem('closet.data');
+        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0}); await cacheClear(); urlCache.clear();
+        closeSheet(); render();
+      }},'התנתקות')),
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'סגירה')),
+  ]);
+}
+
+async function runImport(file){
+  let data;
+  try { data = JSON.parse(await file.text()); } catch(e){ toast('הקובץ לא נקרא. ודאי שבחרת את קובץ הגיבוי.'); return; }
+  const items = Array.isArray(data.items) ? data.items : [];
+  if(!items.length){ toast('לא נמצאו בגדים בקובץ.'); return; }
+  if(needAuth(20)) return;
+  const progress = h('div',{class:'progress', 'aria-live':'polite'}, 'מתחילה…');
+  sheetBusy = true;
+  openSheet([h('h2',{},'מעבירה את הארון'), h('p',{style:'margin:0;color:var(--muted)'},'אל תסגרי את האפליקציה עד שזה ייגמר.'), progress]);
+  const known = new Set(store.items.map(x => x.id));
+  let ok = 0, failed = 0;
+  for(let i=0;i<items.length;i++){
+    const src = items[i];
+    progress.textContent = `${i+1} מתוך ${items.length}`;
+    if(!src || !src.image || known.has(src.id)) continue;
+    try {
+      const raw = await (await fetch(src.image)).blob();
+      const blob = await compress(raw);
+      const id = src.id || uid('i');
+      const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+      const f = await uploadFile(`${src.cat}${src.sub ? '-' + src.sub : ''}-${id}.${ext}`, blob, blob.type);
+      await cachePut(f.id, blob);
+      store.items.push({id, cat:src.cat, sub:src.sub||'', fileId:f.id, size:Number(f.size)||blob.size, createdAt:src.createdAt||Date.now()});
+      ok++;
+      if(ok % 10 === 0) await saveData();
+    } catch(e){ console.error(e); failed++; if(e instanceof AuthError) break; }
+  }
+  const ids = new Set(store.items.map(x => x.id));
+  for(const l of (data.looks||[])) if(l && l.id && !store.looks.some(x => x.id===l.id)) store.looks.push({id:l.id, name:l.name||'', items:(l.items||[]).filter(x => ids.has(x)), createdAt:l.createdAt||Date.now()});
+  for(const t of (data.templates||[])) if(t && t.id && Array.isArray(t.slots) && !store.templates.some(x => x.id===t.id)) store.templates.push({id:t.id, slots:t.slots, createdAt:t.createdAt||Date.now()});
+  sortNew(store.items); sortNew(store.looks); sortNew(store.templates);
+  await saveData();
+  sheetBusy = false; closeSheet(); render();
+  toast(failed ? `הועברו ${ok} פריטים, ${failed} לא הצליחו. אפשר לייבא שוב, מה שכבר עבר לא ישוכפל.` : `הועברו ${ok} פריטים לארון`);
+}
+
+/* ===== start ===== */
+fab.onclick = openAdd;
+(async () => {
+  readRedirect();
+  await openCache();
+  render();
+  if(tokenValid()) sync();
+})();
+</script>
+</body>
+</html>
