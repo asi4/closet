@@ -146,7 +146,9 @@ nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:700}
 .viewer .vbot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));color:#fff;gap:10px}
 .viewer .vbot .cap{font-size:16px}
 .viewer .vbot .cap small{display:block;color:#aab;font-size:13px}
-.viewer .vbot .vacts{display:flex;gap:8px}
+.viewer .vbot .vacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.viewer .vbot{flex-wrap:wrap}
+#vlooks{background:var(--accent)!important;color:var(--accent-ink)!important;font-weight:700}
 .viewer .vbot button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:9px 13px;font-size:15px}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:80;width:max-content;max-width:90vw;text-align:center}
@@ -222,6 +224,15 @@ header.top .hbtn svg{width:26px;height:26px}
 .hint p{margin:0;font-weight:600}
 .hint > div{display:flex;gap:14px;align-items:center}
 .btn.small{padding:8px 16px;font-size:15px}
+.searchrow{max-width:640px;margin:10px auto 0;padding:0 16px}
+.searchbtn{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 14px;color:var(--muted);font-size:16px;text-align:start}
+.searchbtn svg{width:20px;height:20px}
+.tile .badge{position:absolute;top:6px;inset-inline-start:6px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
+.focusbar{max-width:608px;width:calc(100% - 32px);margin:10px auto 0;background:var(--surface);border-radius:16px;padding:10px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.focusbar .fthumb{width:58px;height:76px;object-fit:cover;border-radius:10px;flex:none}
+.focusbar .ftext{flex:1;display:flex;flex-direction:column}
+.focusbar .ftext span{color:var(--muted);font-size:14px}
+.fclose{border:0;background:var(--bg);border-radius:50%;width:36px;height:36px;font-size:16px;flex:none}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}
 .tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .field{display:block;margin-bottom:12px}
@@ -274,7 +285,7 @@ header.top .hbtn svg{width:26px;height:26px}
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="דפדוף בבגדים">
   <div class="vtop"><button id="vclose">סגירה</button><span id="vpos"></span></div>
   <div class="strip" id="strip"></div>
-  <div class="vbot"><div class="cap" id="vcap"></div><div class="vacts"><button id="vedit">שינוי קטגוריה</button><button id="vdel">מחיקה</button></div></div>
+  <div class="vbot"><div class="cap" id="vcap"></div><div class="vacts"><button id="vlooks">לוקים איתו</button><button id="vedit">קטגוריה</button><button id="vdel">מחיקה</button></div></div>
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>
@@ -541,7 +552,7 @@ async function deleteItem(it){
 }
 
 /* ===== ui state ===== */
-const ui = { tab:'closet', mode:'wardrobe', unit:null, occ:'all', lookView:'active', cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
+const ui = { tab:'closet', mode:'wardrobe', unit:null, occ:'all', lookView:'active', lookItem:null, cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
 const allTemplates = () => [...BUILTIN.filter(t => t.slots.every(sl => catBy(sl.split('/')[0]))), ...store.templates];
 const view = document.getElementById('view');
 const fab = document.getElementById('fab');
@@ -736,6 +747,7 @@ document.getElementById('vdel').onclick = async () => {
   try { await deleteItem(it); toast('הפריט נמחק'); closeViewer(); render(); }
   catch(e){ toast('המחיקה לא הצליחה. נסי שוב.'); }
 };
+document.getElementById('vlooks').onclick = () => { const it = vList[vIndex]; if(!it) return; closeViewer(); showLooksWith(it.id); };
 document.getElementById('vedit').onclick = () => { const it = vList[vIndex]; if(!it) return; closeViewer(); openCategorySheet(it); };
 
 /* ===== sheets ===== */
@@ -841,6 +853,57 @@ function rollAll(){
   if(ui.locks.length !== t.slots.length){ ui.locks = t.slots.map(() => false); ui.picks = t.slots.map(() => null); }
   ui.picks = t.slots.map((s, i) => ui.locks[i] && ui.picks[i] ? ui.picks[i] : pickFor(s, ui.picks[i]));
 }
+function showLooksWith(itemId){
+  ui.lookItem = itemId; ui.occ = 'all'; ui.lookView = 'active';
+  setTab('looks');
+}
+function mixAround(it){
+  const fits = allTemplates().map(t => ({t, i:t.slots.findIndex(sl => matches(it, sl))})).filter(x => x.i >= 0);
+  if(!fits.length){
+    toast(`אין עדיין סוג לוק שיש בו ${itemLabel(it)}. בואי ניצור אחד.`);
+    setTab('mix'); openTemplateBuilder(); return;
+  }
+  const cur = fits.find(x => x.t.id === ui.tplId);
+  const pick = cur && fits.length > 1 && ui.picks[cur.i] === it.id ? fits[(fits.indexOf(cur) + 1) % fits.length] : (cur || fits[Math.floor(Math.random()*fits.length)]);
+  ui.tplId = pick.t.id;
+  ui.locks = pick.t.slots.map((_, i) => i === pick.i);
+  ui.picks = pick.t.slots.map((_, i) => i === pick.i ? it.id : null);
+  rollAll(); setTab('mix');
+  toast(`${itemLabel(it)} נעול. לחצי ערבבי כדי לראות עוד שילובים איתו.`);
+}
+function openAroundPicker(){
+  const grid = h('div',{class:'grid', style:'padding:12px 0'});
+  const st = {cat:'all'}; const chips = h('div',{class:'chips'});
+  const draw = () => {
+    chips.replaceChildren(h('button',{class:'chip small','aria-pressed':String(st.cat==='all'), onclick:() => { st.cat='all'; draw(); }},'הכל'),
+      ...CATS.filter(c => store.items.some(it => it.cat===c.key)).map(c => h('button',{class:'chip small','aria-pressed':String(st.cat===c.key), onclick:() => { st.cat=c.key; draw(); }}, c.name)));
+    grid.replaceChildren(...store.items.filter(it => st.cat==='all' || it.cat===st.cat).map(it => h('button',{class:'tile', 'aria-label':itemLabel(it), onclick:() => { closeSheet(); mixAround(it); }}, photo(it, {alt:'', loading:'lazy'}))));
+  };
+  draw();
+  openSheet([h('h2',{},'לבנות לוק סביב פריט'), h('p',{style:'margin:0 0 10px;color:var(--muted)'},'בחרי את הפריט שבא לך ללבוש, והוא יינעל בלוק בזמן שהשאר מתערבב.'), chips, grid,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'סגירה'))]);
+}
+function openItemPicker(){
+  const st = {cat:'all'};
+  const grid = h('div',{class:'grid', style:'padding:12px 0'});
+  const chips = h('div',{class:'chips'});
+  const lookCount = id => store.looks.filter(l => (l.items||[]).includes(id)).length;
+  const draw = () => {
+    chips.replaceChildren(h('button',{class:'chip small','aria-pressed':String(st.cat==='all'), onclick:() => { st.cat='all'; draw(); }},'הכל'),
+      ...CATS.filter(c => store.items.some(it => it.cat===c.key)).map(c => h('button',{class:'chip small','aria-pressed':String(st.cat===c.key), onclick:() => { st.cat=c.key; draw(); }}, c.name)));
+    const its = store.items.filter(it => st.cat==='all' || it.cat===st.cat).sort((a,b) => lookCount(b.id) - lookCount(a.id));
+    grid.replaceChildren(...its.map(it => { const n = lookCount(it.id);
+      return h('button',{class:'tile', 'aria-label':`${itemLabel(it)}, ${n} לוקים`, onclick:() => { closeSheet(); showLooksWith(it.id); }},
+        photo(it, {alt:'', loading:'lazy'}), n ? h('span',{class:'badge'}, String(n)) : null); }));
+  };
+  draw();
+  openSheet([
+    h('h2',{},'איזה פריט בא לך ללבוש?'),
+    h('p',{style:'margin:0 0 10px;color:var(--muted)'},'בחרי פריט, ונראה את הלוקים השמורים שיש בהם אותו. המספר על התמונה הוא כמה לוקים כאלה יש.'),
+    chips, grid,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'סגירה')),
+  ]);
+}
 function chooseTpl(id){ ui.tplId = id; ui.locks = []; ui.picks = []; rollAll(); render(); }
 
 function renderMix(){
@@ -850,6 +913,7 @@ function renderMix(){
   const tr = h('div',{class:'templates', role:'group', 'aria-label':'סוג הלוק'});
   for(const tp of allTemplates()) tr.append(h('button',{class:'chip','aria-pressed':String(tp.id===t.id), onclick:() => chooseTpl(tp.id)}, tplName(tp)));
   tr.append(h('button',{class:'chip', onclick:openTemplateBuilder},'+ לוק משלך'));
+  tr.prepend(h('button',{class:'chip', onclick:openAroundPicker},'סביב פריט…'));
   frag.append(tr);
   const out = h('div',{class:'outfit'});
   t.slots.forEach((slot, i) => {
@@ -1031,7 +1095,7 @@ function seasonHint(active, archived){
 }
 function renderLooks(){
   const frag = document.createDocumentFragment();
-  if(!store.looks.length){
+  if(!store.looks.length && !ui.lookItem){
     frag.append(h('div',{class:'empty'}, h('h2',{},'אין עדיין לוקים שמורים'),
       h('p',{},'כשיוצא לך לוק שאת אוהבת במסך הלוק הרנדומלי, לחצי על שמירה והוא יחכה לך כאן.'),
       h('button',{class:'btn accent', onclick:() => setTab('mix')},'לערבוב לוק')));
@@ -1040,8 +1104,8 @@ function renderLooks(){
   const active = store.looks.filter(l => !l.archived), archived = store.looks.filter(l => l.archived);
   if(ui.lookView === 'archive' && !archived.length) ui.lookView = 'active';
   frag.append(h('div',{class:'seg', role:'group', 'aria-label':'תצוגה'},
-    h('button',{'aria-pressed':String(ui.lookView!=='archive'), onclick:() => { ui.lookView='active'; render(); }}, 'הלוקים שלי'),
-    h('button',{'aria-pressed':String(ui.lookView==='archive'), onclick:() => { ui.lookView='archive'; render(); }}, `❄ ארכיון החורף${archived.length ? ' ' + archived.length : ''}`)));
+    h('button',{'aria-pressed':String(ui.lookView!=='archive'), onclick:() => { ui.lookView='active'; ui.lookItem=null; render(); }}, 'הלוקים שלי'),
+    h('button',{'aria-pressed':String(ui.lookView==='archive'), onclick:() => { ui.lookView='archive'; ui.lookItem=null; render(); }}, `❄ ארכיון החורף${archived.length ? ' ' + archived.length : ''}`)));
 
   if(ui.lookView === 'archive'){
     const wrap = h('div',{class:'looks'});
@@ -1053,6 +1117,22 @@ function renderLooks(){
     return frag;
   }
 
+  const focus = ui.lookItem ? store.items.find(x => x.id === ui.lookItem) : null;
+  if(ui.lookItem && !focus) ui.lookItem = null;
+  if(focus){
+    const withIt = store.looks.filter(l => (l.items||[]).includes(focus.id));
+    frag.append(h('div',{class:'focusbar'},
+      photo(focus, {class:'fthumb'}),
+      h('div',{class:'ftext'}, h('b',{}, `לוקים עם ה${itemLabel(focus)}`), h('span',{}, withIt.length ? (withIt.length === 1 ? 'לוק שמור אחד' : `${withIt.length} לוקים שמורים`) : 'עוד אין לוקים שמורים איתו')),
+      h('button',{class:'fclose', 'aria-label':'ביטול הסינון', onclick:() => { ui.lookItem = null; render(); }}, '✕')));
+    const wrap = h('div',{class:'looks'});
+    wrap.append(h('button',{class:'btn accent block', onclick:() => mixAround(focus)}, 'לערבב לוק חדש סביבו'));
+    withIt.forEach(l => wrap.append(lookCard(l)));
+    if(!withIt.length) wrap.append(h('p',{class:'note', style:'text-align:center;padding:10px 0'}, 'כשתשמרי לוק שיש בו את הפריט הזה, הוא יופיע כאן.'));
+    frag.append(wrap);
+    return frag;
+  }
+  frag.append(h('div',{class:'searchrow'}, h('button',{class:'searchbtn', onclick:openItemPicker}, h('span',{html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>'}), 'חיפוש לפי פריט')));
   const hint = seasonHint(active, archived); if(hint) frag.append(hint);
   const rail = h('div',{class:'rail', role:'group', 'aria-label':'סינון לפי אירוע'});
   const cnt = o => active.filter(l => (l.occasions||[]).includes(o)).length;
