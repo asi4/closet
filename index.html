@@ -233,6 +233,52 @@ header.top .hbtn svg{width:26px;height:26px}
 .focusbar .ftext{flex:1;display:flex;flex-direction:column}
 .focusbar .ftext span{color:var(--muted);font-size:14px}
 .fclose{border:0;background:var(--bg);border-radius:50%;width:36px;height:36px;font-size:16px;flex:none}
+.mixstage{display:grid;gap:8px;max-width:640px;margin:8px auto 0;padding:0 16px;height:60vh}
+.mixstage.n1{grid-template-columns:1fr}
+.mixstage.n2{grid-template-columns:1fr 1fr}
+.mixstage.n3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.mixstage.n3 .mcell:first-child{grid-row:span 2}
+.mixstage.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.mixstage.n5{grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr}
+.mixstage.n5 .mcell:nth-child(-n+3){grid-column:span 2}
+.mixstage.n5 .mcell:nth-child(n+4){grid-column:span 3}
+.mcell{position:relative;background:var(--surface);border-radius:16px;overflow:hidden;min-height:0;min-width:0}
+.mcell.locked{box-shadow:inset 0 0 0 3px var(--accent)}
+.mcell .mpic{width:100%;height:100%;border:0;padding:0;background:none;display:block}
+.mcell .mpic img{width:100%;height:100%;object-fit:contain;background:transparent}
+.mlabel{position:absolute;bottom:8px;inset-inline-start:8px;background:rgba(255,255,255,.9);color:#1E2330;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;pointer-events:none}
+.mtools{position:absolute;top:8px;inset-inline-end:8px;display:flex;flex-direction:column;gap:6px}
+.mbtn{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#1E2330;box-shadow:0 1px 3px rgba(0,0,0,.18);padding:0}
+.mbtn svg{width:19px;height:19px}
+.mbtn[aria-pressed="true"]{background:var(--accent);color:#fff}
+.mcell.missing{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);text-align:center;padding:10px;font-size:14px}
+.shufflebar{margin-top:10px!important}
+.lookitems{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.litem{flex:none;width:92px;display:flex;flex-direction:column;gap:4px}
+.litem img{width:92px;height:122px;object-fit:cover;border-radius:10px;background:var(--line)}
+.litem.add{height:122px;border:1.5px dashed var(--line);background:none;border-radius:10px;color:var(--accent);font-weight:700;justify-content:center;align-items:center}
+.litemacts{display:flex;gap:4px;justify-content:center}
+.mini{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 7px;font-size:12px}
+.chip:disabled{opacity:1}
+nav.tabs button{font-size:12px}
+.tripintro{background:var(--surface);border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.tripintro h2{font-family:"Secular One",sans-serif;font-weight:400;font-size:26px;margin:0;direction:ltr}
+.tripintro p{margin:0;color:var(--muted)}
+.tripcard{border:0;text-align:inherit;width:100%;color:inherit}
+.tripitems{max-width:640px;margin:10px auto 0;padding:0 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.tripitems .row{display:flex;gap:6px;overflow-x:auto;width:100%}
+.tripitems .row img{width:56px;height:74px;object-fit:cover;border-radius:8px;flex:none;background:var(--line)}
+.combos{max-width:640px;margin:10px auto 0;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.combo{position:relative;background:var(--surface);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
+.combo.liked{box-shadow:inset 0 0 0 2.5px var(--accent)}
+.cthumbs{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:0;background:none;padding:0;width:100%}
+.cthumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:var(--line)}
+.cpick{position:absolute;bottom:10px;inset-inline-end:10px;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:rgba(30,35,48,.55);color:#fff;font-size:20px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.cpick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.tripfoot{max-width:640px;margin:16px auto 0;padding:0 16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.tile.selectable .check{position:absolute;top:6px;inset-inline-end:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(30,35,48,.35);color:transparent;display:grid;place-items:center;font-weight:700;font-size:14px}
+.tile.selectable[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--accent)}
+.tile.selectable[aria-pressed="true"] .check{background:var(--accent);border-color:var(--accent);color:#fff}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}
 .tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .field{display:block;margin-bottom:12px}
@@ -277,6 +323,9 @@ header.top .hbtn svg{width:26px;height:26px}
   <button data-tab="looks">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.3-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.7-7.5 10-7.5 10z"/></svg>
     לוקים שמורים</button>
+  <button data-tab="trip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2"/><path d="M8 7.5v12M16 7.5v12"/></svg>
+    Trip Mode</button>
 </div></nav>
 
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -302,9 +351,10 @@ const QUALITY = 0.72;      // photo compression
 /* ===== categories ===== */
 const DEFAULT_PLACE = {tops:'shelf', bottoms:'shelf', dresses:'rail', shoes:'shoes', outer:'rail', acc:'drawer'};
 const PLACES = [['rail','מוט תלייה'],['shelf','מדף'],['drawer','מגירות'],['shoes','מדף נעליים']];
+const DEFAULT_WINTER = {tops:['longsleeve','sweater'], shoes:['boots']};
 const DEFAULT_OCC = ['משרד','אירוע','יציאה עם חברות'];
 const DEFAULT_CATS = [
-  {key:'tops', name:'חלק עליון', one:'חלק עליון', subs:[['tank','גופייה','גופיות'],['shirt','חולצה','חולצות'],['sweater','סוודר','סוודרים']]},
+  {key:'tops', name:'חלק עליון', one:'חלק עליון', subs:[['tank','גופייה','גופיות'],['shirt','חולצה','חולצות'],['longsleeve','חולצה ארוכה','חולצות ארוכות'],['sweater','סוודר','סוודרים']]},
   {key:'bottoms', name:'חלק תחתון', one:'חלק תחתון', subs:[['jeans','ג׳ינס','ג׳ינסים'],['pants','מכנסיים','מכנסיים'],['skirt','חצאית','חצאיות']]},
   {key:'dresses', name:'שמלות', one:'שמלה', subs:[]},
   {key:'shoes', name:'נעליים', one:'נעליים', subs:[['heels','נעל עקב','עקבים'],['sneakers','סניקרס','סניקרס'],['boots','מגפיים','מגפיים'],['sandals','סנדלים','סנדלים'],['flats','נעל שטוחה','שטוחות']]},
@@ -319,9 +369,12 @@ function applyCats(list){
     const c = CATS.find(x => x.key === def.key); if(!c || c.custom) continue;
     for(const sub of def.subs) if(!c.subs.some(x => x[0] === sub[0]) && !(c.removed||[]).includes(sub[0])) c.subs.push(sub.slice());
   }
-  for(const c of CATS) if(!c.place) c.place = DEFAULT_PLACE[c.key] || 'shelf';
+  for(const c of CATS){ if(!c.place) c.place = DEFAULT_PLACE[c.key] || 'shelf'; if(!Array.isArray(c.winterSubs)) c.winterSubs = (DEFAULT_WINTER[c.key] || []).slice(); }
 }
 const catBy = k => CATS.find(c => c.key === k);
+function isWinterItem(it){ const c = catBy(it.cat); if(!c) return false; return c.subs.length ? c.winterSubs.includes(it.sub) : !!c.winter; }
+const winterItemsOf = ids => (ids||[]).map(id => store.items.find(x => x.id===id)).filter(it => it && isWinterItem(it));
+const lookIsWinter = l => !!l.winter || winterItemsOf(l.items).length > 0;
 function slotLabel(slot){
   const [c,s] = slot.split('/'); const cat = catBy(c); if(!cat) return '?';
   if(!s) return cat.one; const sub = cat.subs.find(x => x[0]===s); return sub ? sub[1] : cat.one;
@@ -449,7 +502,8 @@ const store = { items:[], looks:[], templates:[], updatedAt:0 };
 Object.assign(store, lsGet('closet.data', {}));
 applyCats(store.categories);
 if(!Array.isArray(store.occasions)) store.occasions = DEFAULT_OCC.slice();
-const snapshot = () => ({version:1, categories:CATS, occasions:store.occasions, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
+if(!Array.isArray(store.trips)) store.trips = [];
+const snapshot = () => ({version:1, categories:CATS, occasions:store.occasions, trips:store.trips, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
 const sortNew = arr => arr.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
 let syncState = 'idle';   // idle | syncing | ok | error
 
@@ -461,7 +515,7 @@ async function sync(){
     const r = await api(`${DRIVE}/${meta.dataFileId}?alt=media`);
     const j = await r.json();
     if((j.updatedAt||0) >= (store.updatedAt||0)){
-      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0; applyCats(j.categories); store.occasions = Array.isArray(j.occasions) ? j.occasions : DEFAULT_OCC.slice();
+      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0; applyCats(j.categories); store.occasions = Array.isArray(j.occasions) ? j.occasions : DEFAULT_OCC.slice(); store.trips = Array.isArray(j.trips) ? j.trips : [];
       lsSet('closet.data', snapshot());
     } else {
       await saveData(false);
@@ -552,7 +606,7 @@ async function deleteItem(it){
 }
 
 /* ===== ui state ===== */
-const ui = { tab:'closet', mode:'wardrobe', unit:null, occ:'all', lookView:'active', lookItem:null, cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
+const ui = { tab:'closet', mode:'wardrobe', unit:null, occ:'all', lookView:'active', lookItem:null, tripId:null, tripLiked:false, cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
 const allTemplates = () => [...BUILTIN.filter(t => t.slots.every(sl => catBy(sl.split('/')[0]))), ...store.templates];
 const view = document.getElementById('view');
 const fab = document.getElementById('fab');
@@ -560,6 +614,7 @@ const hasLocalData = () => store.items.length || store.looks.length || store.tem
 
 function setTab(t){
   if(t === 'closet' && ui.tab === 'closet') ui.unit = null;
+  if(t === 'trip' && ui.tab === 'trip') ui.tripId = null;
   ui.tab = t;
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab===t ? 'page' : 'false'));
   if(t==='mix' && !ui.picks.length) rollAll();
@@ -586,7 +641,8 @@ function render(){
   document.getElementById('count').textContent = n ? `${n} פריטים` : '';
   fab.hidden = welcome || ui.tab !== 'closet';
   if(welcome){ view.replaceChildren(renderWelcome()); return; }
-  view.replaceChildren(ui.tab==='closet' ? renderCloset() : ui.tab==='mix' ? renderMix() : renderLooks());
+  view.replaceChildren(ui.tab==='closet' ? renderCloset() : ui.tab==='mix' ? renderMix() : ui.tab==='trip' ? renderTrip() : renderLooks());
+  if(ui.tab==='mix'){ window.scrollTo(0,0); requestAnimationFrame(fitMix); }
 }
 function renderWelcome(){
   const b = h('button',{class:'gbtn', onclick:signIn}); b.append(h('span',{html:ICON.google}), 'התחברות עם Google');
@@ -915,36 +971,41 @@ function renderMix(){
   tr.append(h('button',{class:'chip', onclick:openTemplateBuilder},'+ לוק משלך'));
   tr.prepend(h('button',{class:'chip', onclick:openAroundPicker},'סביב פריט…'));
   frag.append(tr);
-  const out = h('div',{class:'outfit'});
+  if(!BUILTIN.find(b => b.id===t.id)) tr.append(h('button',{class:'chip', onclick:async () => {
+    if(!confirm('למחוק את סוג הלוק הזה?')) return;
+    store.templates = store.templates.filter(x => x.id !== t.id); chooseTpl('b1'); await saveData();
+  }},'מחיקת סוג זה'));
+  const stage = h('div',{class:`mixstage n${Math.min(t.slots.length,5)}`, id:'mixstage'});
   t.slots.forEach((slot, i) => {
     const it = store.items.find(x => x.id===ui.picks[i]);
-    const cls = 'slot' + (slot.startsWith('dresses') ? ' dress' : slot.startsWith('shoes') ? ' shoes' : '') + (it ? '' : ' missing');
-    const pic = it
-      ? h('button',{class:'pic', 'aria-label':'הצגה במסך מלא', onclick:() => openViewer([it], 0)}, photo(it, {class:'pop'}))
-      : h('div',{class:'pic'}, 'אין עדיין ' + slotLabel(slot) + ' בארון');
+    if(!it){
+      stage.append(h('div',{class:'mcell missing'}, h('span',{}, 'אין עדיין ' + slotLabel(slot) + ' בארון'),
+        h('button',{class:'linkbtn', onclick:() => { const [c,s2] = slot.split('/'); setTab('closet'); ui.unit = {cat:c, sub:s2||null, name:slotLabel(slot)}; ui.cat=c; ui.sub=s2||'all'; render(); openAdd(); }}, 'הוספה לארון')));
+      return;
+    }
     const locked = !!ui.locks[i];
-    const lockBtn = h('button',{class:'iconbtn','aria-pressed':String(locked), onclick:() => { ui.locks[i] = !ui.locks[i]; render(); }});
-    lockBtn.append(h('span',{html: locked ? ICON.lock : ICON.unlock}), locked ? 'נעול' : 'נעלי');
-    const again = h('button',{class:'iconbtn', disabled: locked || null, onclick:() => { ui.picks[i] = pickFor(slot, ui.picks[i]); render(); }});
-    again.append(h('span',{html:ICON.dice}), 'רק את זה');
     const count = store.items.filter(x => matches(x, slot)).length;
-    out.append(h('div',{class:cls}, pic,
-      h('div',{class:'meta'},
-        h('div',{}, h('div',{class:'lbl'}, slotLabel(slot)), h('div',{class:'sub'}, count ? `${count} אפשרויות בארון` : 'הוסיפי כדי שיופיע כאן')),
-        it ? h('div',{class:'acts'}, lockBtn, again) : h('button',{class:'linkbtn', onclick:() => { const [c,s] = slot.split('/'); setTab('closet'); ui.unit = {cat:c, sub:s||null, name:slotLabel(slot)}; ui.cat=c; ui.sub=s||'all'; render(); openAdd(); }}, 'הוספה לארון'))));
+    stage.append(h('div',{class:'mcell' + (locked ? ' locked' : '')},
+      h('button',{class:'mpic', 'aria-label':`${slotLabel(slot)}, הצגה במסך מלא`, onclick:() => openViewer([it], 0)}, photo(it, {class:'pop', alt:''})),
+      h('span',{class:'mlabel'}, slotLabel(slot) + (count > 1 ? ` (${count})` : '')),
+      h('div',{class:'mtools'},
+        h('button',{class:'mbtn', 'aria-pressed':String(locked), 'aria-label': locked ? 'שחרור הפריט' : 'נעילת הפריט', html: locked ? ICON.lock : ICON.unlock, onclick:() => { ui.locks[i] = !ui.locks[i]; render(); }}),
+        !locked && count > 1 ? h('button',{class:'mbtn', 'aria-label':'להחליף רק את הפריט הזה', html:ICON.dice, onclick:() => { ui.picks[i] = pickFor(slot, ui.picks[i]); render(); }}) : null)));
   });
-  frag.append(out);
+  frag.append(stage);
   const shuffle = h('button',{class:'btn accent', onclick:() => { rollAll(); render(); }});
   shuffle.append(h('span',{html:ICON.dice}), 'ערבבי');
-  frag.append(h('div',{class:'shufflebar'}, shuffle, h('button',{class:'btn ghost', disabled:!ui.picks.some(Boolean) || null, onclick:saveLook}, 'שמירה')));
-  if(!BUILTIN.find(b => b.id===t.id)){
-    frag.append(h('p',{class:'note', style:'text-align:center;margin-top:14px'}, h('button',{class:'linkbtn', onclick:async () => {
-      if(!confirm('למחוק את סוג הלוק הזה?')) return;
-      store.templates = store.templates.filter(x => x.id !== t.id); chooseTpl('b1'); await saveData();
-    }}, 'מחיקת סוג הלוק הזה')));
-  }
+  frag.append(h('div',{class:'shufflebar', id:'shufflebar'}, shuffle, h('button',{class:'btn ghost', disabled:!ui.picks.some(Boolean) || null, onclick:saveLook}, 'שמירה')));
   return frag;
 }
+function fitMix(){
+  const st = document.getElementById('mixstage'); if(!st) return;
+  const bar = document.getElementById('shufflebar'), nav = document.getElementById('tabs');
+  const top = st.getBoundingClientRect().top + window.scrollY;
+  const avail = window.innerHeight - top - (bar ? bar.offsetHeight + 24 : 80) - (nav ? nav.offsetHeight : 70);
+  st.style.height = Math.max(240, avail) + 'px';
+}
+window.addEventListener('resize', () => requestAnimationFrame(fitMix));
 async function saveLook(){
   const items = ui.picks.filter(Boolean); if(!items.length) return;
   const sig = items.join('|');
@@ -959,30 +1020,62 @@ function occPicker(sel){
   };
   draw(); return box;
 }
+function pickItem({title, cat, exclude, onPick}){
+  const st = {cat: cat && store.items.some(it => it.cat===cat) ? cat : 'all'};
+  const chips = h('div',{class:'chips'}), grid = h('div',{class:'grid', style:'padding:12px 0'});
+  const ex = new Set(exclude||[]);
+  const draw = () => {
+    chips.replaceChildren(h('button',{class:'chip small','aria-pressed':String(st.cat==='all'), onclick:() => { st.cat='all'; draw(); }},'הכל'),
+      ...CATS.filter(c => store.items.some(it => it.cat===c.key)).map(c => h('button',{class:'chip small','aria-pressed':String(st.cat===c.key), onclick:() => { st.cat=c.key; draw(); }}, c.name)));
+    grid.replaceChildren(...store.items.filter(it => !ex.has(it.id) && (st.cat==='all' || it.cat===st.cat)).map(it =>
+      h('button',{class:'tile', 'aria-label':itemLabel(it), onclick:() => { closeSub(); onPick(it); }}, photo(it, {alt:'', loading:'lazy'}))));
+  };
+  draw();
+  openSub([h('h2',{}, title), chips, grid, h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSub},'ביטול'))]);
+}
 function openLookSheet(look, items){
   const isNew = !look;
-  const its = (isNew ? items : look.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
+  const cur = (isNew ? items : look.items||[]).filter(id => store.items.some(x => x.id===id));
   const sel = new Set(isNew ? (ui.occ !== 'all' && !ui.occ.startsWith('_') ? [ui.occ] : []) : (look.occasions||[]));
   const st = {winter: isNew ? ui.occ === '_winter' : !!look.winter};
-  const winterBtn = h('button',{class:'chip winterchip'});
-  const drawWinter = () => { winterBtn.setAttribute('aria-pressed', String(st.winter)); winterBtn.textContent = '❄ לוק חורף'; };
-  winterBtn.onclick = () => { st.winter = !st.winter; drawWinter(); }; drawWinter();
+  const winterBtn = h('button',{class:'chip winterchip'}, '❄ לוק חורף');
+  const winterNote = h('p',{class:'note', style:'padding:0;margin-top:6px'});
+  const drawWinter = () => {
+    const auto = winterItemsOf(cur);
+    winterBtn.setAttribute('aria-pressed', String(st.winter || auto.length > 0));
+    winterBtn.disabled = auto.length > 0;
+    winterNote.textContent = auto.length ? `סווג אוטומטית כלוק חורף בגלל ה${itemLabel(auto[0])}.` : '';
+  };
+  winterBtn.onclick = () => { st.winter = !st.winter; drawWinter(); };
+  const itemsBox = h('div',{class:'lookitems'});
+  const drawItems = () => {
+    itemsBox.replaceChildren(...cur.map((id, i) => {
+      const it = store.items.find(x => x.id===id);
+      return h('div',{class:'litem'}, photo(it),
+        h('div',{class:'litemacts'},
+          h('button',{class:'mini', onclick:() => pickItem({title:`החלפת ה${itemLabel(it)}`, cat:it.cat, exclude:cur, onPick:n => { cur[i] = n.id; drawItems(); }})},'החלפה'),
+          cur.length > 1 ? h('button',{class:'mini', onclick:() => { cur.splice(i,1); drawItems(); }},'הסרה') : null));
+    }), h('button',{class:'litem add', onclick:() => pickItem({title:'הוספת פריט ללוק', exclude:cur, onPick:n => { cur.push(n.id); drawItems(); }})}, '+ פריט'));
+    drawWinter();
+  };
+  drawItems();
   const name = h('input',{type:'text', maxlength:'40', value: isNew ? '' : (look.name||''), placeholder: isNew ? tplName(currentTpl()) : 'שם ללוק'});
   const save = h('button',{class:'btn accent'}, isNew ? 'שמירת הלוק' : 'שמירה');
   save.onclick = async () => {
+    if(!cur.length){ toast('בלוק צריך להיות לפחות פריט אחד'); return; }
     const nm = String(name.value||'').trim().slice(0,40);
     const occ = store.occasions.filter(o => sel.has(o));
-    if(isNew) store.looks.unshift({id:uid('l'), name: nm || tplName(currentTpl()), items, occasions:occ, winter:st.winter, createdAt:Date.now()});
-    else Object.assign(look, {name: nm || look.name, occasions:occ, winter:st.winter || !!look.archived});
+    if(isNew) store.looks.unshift({id:uid('l'), name: nm || tplName(currentTpl()), items:cur.slice(), occasions:occ, winter:st.winter, createdAt:Date.now()});
+    else Object.assign(look, {name: nm || look.name, items:cur.slice(), occasions:occ, winter:st.winter || !!look.archived});
     closeSheet(); render();
     toast(isNew ? (occ.length ? `הלוק נשמר תחת ${occ.join(', ')}` : 'הלוק נשמר ללוקים השמורים') : 'הלוק עודכן');
     await saveData();
   };
   openSheet([
     h('h2',{}, isNew ? 'שמירת הלוק' : 'עריכת הלוק'),
-    h('div',{class:'previews'}, ...its.map(it => photo(it))),
+    itemsBox,
     h('h3',{},'לאיזה אירוע?'), occPicker(sel),
-    h('h3',{},'עונה'), h('div',{class:'chips'}, winterBtn),
+    h('h3',{},'עונה'), h('div',{class:'chips'}, winterBtn), winterNote,
     h('label',{class:'field', style:'margin-top:16px'}, h('span',{},'שם ללוק (לא חובה)'), name),
     !isNew && h('div',{style:'margin-top:4px'}, h('button',{class:'linkbtn', onclick:() => { closeSheet(); setArchived([look], !look.archived); }}, look.archived ? 'להוציא מארכיון החורף' : '❄ לאחסן בארכיון החורף')),
     !isNew && h('div',{}, h('button',{class:'linkbtn danger', onclick:async () => { if(!confirm('למחוק את הלוק השמור?')) return; store.looks = store.looks.filter(x => x.id!==look.id); closeSheet(); render(); await saveData(); }},'מחיקת הלוק')),
@@ -1063,7 +1156,7 @@ function openTemplateBuilder(){
 function lookCard(l){
   const its = (l.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
   const d = new Date(l.createdAt||Date.now());
-  const tags = [...(l.winter ? [h('span',{class:'tag winter'}, '❄ חורף')] : []), ...(l.occasions||[]).map(o => h('span',{class:'tag'}, o))];
+  const tags = [...(lookIsWinter(l) ? [h('span',{class:'tag winter'}, '❄ חורף')] : []), ...(l.occasions||[]).map(o => h('span',{class:'tag'}, o))];
   return h('div',{class:'look' + (l.archived ? ' stored' : '')},
     h('div',{class:'hd'}, h('div',{}, h('b',{}, l.name || 'לוק'), h('br'), h('span',{}, d.toLocaleDateString('he-IL'))),
       h('div',{class:'lookacts'},
@@ -1084,7 +1177,7 @@ async function setArchived(looks, on){
 function seasonHint(active, archived){
   const m = new Date().getMonth() + 1, y = new Date().getFullYear();
   const dismissed = lsGet('closet.hint.dismissed', '');
-  const activeWinter = active.filter(l => l.winter);
+  const activeWinter = active.filter(lookIsWinter);
   let key = '', text = '', act = null, label = '';
   if(m >= 4 && m <= 6 && activeWinter.length){ key = `summer-${y}`; text = `הקיץ מגיע. לאחסן את ${activeWinter.length === 1 ? 'לוק החורף' : activeWinter.length + ' לוקי החורף'} בארכיון עד החורף הבא?`; label = 'לאחסן'; act = () => setArchived(activeWinter, true); }
   else if((m >= 10 || m <= 1) && archived.length){ key = `winter-${m >= 10 ? y : y-1}`; text = `החורף הגיע. להוציא את ${archived.length === 1 ? 'הלוק' : archived.length + ' הלוקים'} מארכיון החורף?`; label = 'להוציא'; act = () => setArchived(archived, false); }
@@ -1137,7 +1230,7 @@ function renderLooks(){
   const rail = h('div',{class:'rail', role:'group', 'aria-label':'סינון לפי אירוע'});
   const cnt = o => active.filter(l => (l.occasions||[]).includes(o)).length;
   rail.append(h('button',{class:'chip','aria-pressed':String(ui.occ==='all'), onclick:() => { ui.occ='all'; render(); }}, `הכל ${active.length}`));
-  const winterN = active.filter(l => l.winter).length;
+  const winterN = active.filter(lookIsWinter).length;
   if(winterN) rail.append(h('button',{class:'chip','aria-pressed':String(ui.occ==='_winter'), onclick:() => { ui.occ='_winter'; render(); }}, `❄ חורף ${winterN}`));
   for(const o of store.occasions) rail.append(h('button',{class:'chip','aria-pressed':String(ui.occ===o), onclick:() => { ui.occ=o; render(); }}, `${o}${cnt(o) ? ' ' + cnt(o) : ''}`));
   const none = active.filter(l => !(l.occasions||[]).length).length;
@@ -1145,15 +1238,141 @@ function renderLooks(){
   rail.append(h('button',{class:'chip', onclick:openOccManager},'עריכה'));
   frag.append(rail);
   if(ui.occ==='_winter' && !winterN) ui.occ = 'all';
-  const shownLooks = active.filter(l => ui.occ==='all' ? true : ui.occ==='_winter' ? l.winter : ui.occ==='_none' ? !(l.occasions||[]).length : (l.occasions||[]).includes(ui.occ));
+  const shownLooks = active.filter(l => ui.occ==='all' ? true : ui.occ==='_winter' ? lookIsWinter(l) : ui.occ==='_none' ? !(l.occasions||[]).length : (l.occasions||[]).includes(ui.occ));
   const wrap = h('div',{class:'looks'});
   if(ui.occ==='_winter' && winterN) wrap.append(h('div',{class:'archhead'},
     h('p',{}, 'נגמר החורף? אחסני את כל לוקי החורף בארכיון, והוציאי אותם בחורף הבא.'),
-    h('button',{class:'btn ghost', onclick:() => { setArchived(active.filter(l => l.winter), true); ui.occ='all'; }}, winterN === 1 ? 'לאחסן בארכיון' : `לאחסן את כל ה־${winterN}`)));
+    h('button',{class:'btn ghost', onclick:() => { setArchived(active.filter(lookIsWinter), true); ui.occ='all'; }}, winterN === 1 ? 'לאחסן בארכיון' : `לאחסן את כל ה־${winterN}`)));
   if(!shownLooks.length) wrap.append(h('div',{class:'empty'}, h('p',{}, active.length ? 'עוד אין כאן לוקים. כשתשמרי לוק במסך הלוק הרנדומלי, תוכלי לבחור לו את הקטגוריה הזאת.' : 'כל הלוקים שלך מאוחסנים כרגע בארכיון החורף.'), h('button',{class:'btn ghost', onclick:() => setTab('mix')},'לערבוב לוק')));
   shownLooks.forEach(l => wrap.append(lookCard(l)));
   frag.append(wrap);
   return frag;
+}
+
+/* ===== Trip Mode ===== */
+const MAX_COMBOS = 300;
+const sigOf = ids => ids.slice().sort().join('|');
+function tripCombos(trip){
+  const its = (trip.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
+  const groups = new Map();
+  for(const it of its){ if(!groups.has(it.cat)) groups.set(it.cat, []); groups.get(it.cat).push(it); }
+  const tops = groups.get('tops') || [], bottoms = groups.get('bottoms') || [], dresses = groups.get('dresses') || [];
+  const others = [...groups.entries()].filter(([k]) => !['tops','bottoms','dresses'].includes(k)).map(([,v]) => v);
+  let bases = [];
+  if(tops.length && bottoms.length) for(const a of tops) for(const b of bottoms) bases.push([a,b]);
+  else if(tops.length) bases = tops.map(a => [a]);
+  else if(bottoms.length) bases = bottoms.map(b => [b]);
+  for(const d of dresses) bases.push([d]);
+  if(!bases.length) bases = [[]];
+  let combos = bases;
+  for(const g of others){
+    const next = [];
+    for(const c of combos){ for(const it of g){ next.push([...c, it]); if(next.length > MAX_COMBOS) break; } if(next.length > MAX_COMBOS) break; }
+    combos = next;
+  }
+  combos = combos.filter(c => c.length >= 2);
+  const total = combos.length;
+  return {combos: combos.slice(0, MAX_COMBOS), capped: total > MAX_COMBOS};
+}
+function renderTrip(){
+  const trip = ui.tripId ? store.trips.find(t => t.id === ui.tripId) : null;
+  if(ui.tripId && !trip) ui.tripId = null;
+  return trip ? renderTripDetail(trip) : renderTripList();
+}
+function renderTripList(){
+  const wrap = h('div',{class:'looks'});
+  wrap.append(h('div',{class:'tripintro'},
+    h('h2',{},'Trip Mode'),
+    h('p',{},'בחרי את הבגדים שאת לוקחת לטיול, למשל שלושה ג׳ינסים, שלוש חולצות ושלושה ז׳קטים. האפליקציה תרכיב מהם את כל הלוקים האפשריים, ואת מסמנת ✓ על מה שאהבת.'),
+    h('button',{class:'btn accent', onclick:() => openTripItems(null)},'טיול חדש')));
+  for(const t of store.trips){
+    const its = (t.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
+    const liked = (t.liked||[]).length;
+    wrap.append(h('button',{class:'look tripcard', onclick:() => { ui.tripId = t.id; ui.tripLiked = false; render(); window.scrollTo(0,0); }},
+      h('div',{class:'hd'}, h('div',{}, h('b',{}, t.name), h('br'), h('span',{}, `${its.length} בגדים${liked ? `, סימנת ${liked} לוקים` : ''}`)), h('span',{class:'linkbtn'},'פתיחה')),
+      h('div',{class:'row'}, ...its.slice(0, 8).map(it => photo(it, {alt:''})))));
+  }
+  return wrap;
+}
+function renderTripDetail(trip){
+  const frag = document.createDocumentFragment();
+  const its = (trip.items||[]).map(id => store.items.find(x => x.id===id)).filter(Boolean);
+  const {combos, capped} = tripCombos(trip);
+  const liked = new Set(trip.liked||[]);
+  const likedCombos = combos.filter(c => liked.has(sigOf(c.map(x => x.id))));
+  frag.append(h('div',{class:'unithead'},
+    h('button',{class:'backbtn', onclick:() => { ui.tripId = null; render(); }}, '→ כל הטיולים'),
+    h('div',{}, h('h2',{}, trip.name), h('span',{}, `${its.length} בגדים, ${combos.length}${capped ? '+' : ''} לוקים אפשריים`))));
+  frag.append(h('div',{class:'tripitems'}, h('div',{class:'row'}, ...its.map(it => photo(it, {alt:itemLabel(it)}))),
+    h('button',{class:'btn ghost small', onclick:() => openTripItems(trip)},'עריכת הבגדים')));
+  frag.append(h('div',{class:'seg', role:'group'},
+    h('button',{'aria-pressed':String(!ui.tripLiked), onclick:() => { ui.tripLiked = false; render(); }}, 'כל הלוקים'),
+    h('button',{'aria-pressed':String(ui.tripLiked), onclick:() => { ui.tripLiked = true; render(); }}, `✓ מה שאהבתי ${likedCombos.length}`)));
+  const wrap = h('div',{class:'combos'});
+  const list = ui.tripLiked ? likedCombos : combos;
+  if(!combos.length) wrap.append(h('p',{class:'note', style:'text-align:center;padding:16px 0'}, 'צריך לפחות שני סוגי בגדים כדי להרכיב לוקים, למשל חולצות וג׳ינסים.'));
+  else if(!list.length) wrap.append(h('p',{class:'note', style:'text-align:center;padding:16px 0'}, 'עוד לא סימנת לוקים. עברי על כל הלוקים ולחצי ✓ על מה שאהבת.'));
+  list.forEach((c, idx) => {
+    const sig = sigOf(c.map(x => x.id)), on = liked.has(sig);
+    wrap.append(h('div',{class:'combo' + (on ? ' liked' : '')},
+      h('button',{class:'cthumbs', 'aria-label':`לוק ${idx+1}, הצגה במסך מלא`, onclick:() => openViewer(c, 0)}, ...c.map(it => photo(it, {alt:''}))),
+      h('button',{class:'cpick', 'aria-pressed':String(on), 'aria-label': on ? 'ביטול הסימון' : 'אהבתי', onclick:async () => {
+        trip.liked = on ? (trip.liked||[]).filter(x => x !== sig) : [...(trip.liked||[]), sig];
+        render(); await saveData();
+      }}, '✓')));
+  });
+  frag.append(wrap);
+  if(capped) frag.append(h('p',{class:'note', style:'text-align:center'}, `מוצגים ${MAX_COMBOS} הלוקים הראשונים. אפשר לבחור פחות בגדים כדי לראות את כולם.`));
+  frag.append(h('div',{class:'tripfoot'},
+    likedCombos.length ? h('button',{class:'btn ghost', onclick:async () => {
+      if(!store.occasions.includes('טיול')) store.occasions.push('טיול');
+      const have = new Set(store.looks.map(l => sigOf(l.items||[])));
+      let n = 0;
+      for(const c of likedCombos){ const ids = c.map(x => x.id); if(have.has(sigOf(ids))) continue;
+        store.looks.unshift({id:uid('l'), name:trip.name, items:ids, occasions:['טיול'], createdAt:Date.now()}); n++; }
+      toast(n ? `${n} לוקים נוספו ללוקים השמורים, תחת טיול` : 'כל הלוקים האלה כבר שמורים'); render(); await saveData();
+    }}, 'להוסיף את מה שאהבתי ללוקים השמורים') : null,
+    h('button',{class:'linkbtn danger', onclick:async () => {
+      if(!confirm(`למחוק את ${trip.name}? הבגדים עצמם נשארים בארון.`)) return;
+      store.trips = store.trips.filter(x => x.id !== trip.id); ui.tripId = null; render(); await saveData();
+    }}, 'מחיקת הטיול')));
+  return frag;
+}
+function openTripItems(trip){
+  const isNew = !trip;
+  const sel = new Set(isNew ? [] : (trip.items||[]));
+  const name = h('input',{type:'text', maxlength:'40', value: isNew ? '' : trip.name, placeholder:'למשל: סופ״ש בצפון'});
+  const st = {cat:'all'};
+  const chips = h('div',{class:'chips'}), grid = h('div',{class:'grid', style:'padding:12px 0'});
+  const counter = h('span',{class:'k'});
+  const save = h('button',{class:'btn accent'}, isNew ? 'יצירת הלוקים' : 'שמירה');
+  const drawCount = () => { counter.textContent = sel.size ? `נבחרו ${sel.size} בגדים` : 'עוד לא נבחרו בגדים'; save.disabled = sel.size < 2; };
+  const draw = () => {
+    chips.replaceChildren(h('button',{class:'chip small','aria-pressed':String(st.cat==='all'), onclick:() => { st.cat='all'; draw(); }},'הכל'),
+      ...CATS.filter(c => store.items.some(it => it.cat===c.key)).map(c => { const n = store.items.filter(it => it.cat===c.key && sel.has(it.id)).length;
+        return h('button',{class:'chip small','aria-pressed':String(st.cat===c.key), onclick:() => { st.cat=c.key; draw(); }}, c.name + (n ? ` ✓${n}` : '')); }));
+    grid.replaceChildren(...store.items.filter(it => st.cat==='all' || it.cat===st.cat).map(it => {
+      const b = h('button',{class:'tile selectable', 'aria-pressed':String(sel.has(it.id)), 'aria-label':itemLabel(it), onclick:() => { sel.has(it.id) ? sel.delete(it.id) : sel.add(it.id); draw(); }},
+        photo(it, {alt:'', loading:'lazy'}), h('span',{class:'check'}, '✓'));
+      return b;
+    }));
+    drawCount();
+  };
+  draw();
+  save.onclick = async () => {
+    const nm = String(name.value||'').trim().slice(0,40) || 'הטיול הקרוב';
+    const ids = store.items.filter(it => sel.has(it.id)).map(it => it.id);
+    if(isNew){ const t = {id:uid('trip'), name:nm, items:ids, liked:[], createdAt:Date.now()}; store.trips.unshift(t); ui.tripId = t.id; }
+    else { trip.name = nm; trip.items = ids; }
+    ui.tripLiked = false; closeSheet(); render(); window.scrollTo(0,0); await saveData();
+  };
+  openSheet([
+    h('h2',{}, isNew ? 'טיול חדש' : 'עריכת הטיול'),
+    h('label',{class:'field'}, h('span',{},'שם הטיול'), name),
+    h('h3',{},'מה את לוקחת?'), chips, grid,
+    h('div',{class:'foot', style:'align-items:center'}, counter),
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'ביטול'), save),
+  ]);
 }
 
 /* ===== categories manager ===== */
@@ -1189,7 +1408,10 @@ function openCatEditor(cat, onSaved){
   const isNew = !cat;
   const name = h('input',{type:'text', value:cat ? cat.name : '', placeholder:'למשל: בגדי ים', maxlength:'30'});
   const one = h('input',{type:'text', value:cat ? cat.one : '', placeholder:'למשל: בגד ים', maxlength:'30'});
-  const st = {place: cat ? cat.place : 'shelf'};
+  const st = {place: cat ? cat.place : 'shelf', winter: cat ? !!cat.winter : false};
+  const cwBtn = h('button',{class:'chip winterchip'}, '❄ פריט חורף');
+  const drawCW = () => cwBtn.setAttribute('aria-pressed', String(st.winter)); drawCW();
+  cwBtn.onclick = () => { st.winter = !st.winter; drawCW(); };
   const placeBox = h('div',{class:'chips'});
   const drawPlace = () => placeBox.replaceChildren(...PLACES.map(([k, nm]) => h('button',{class:'chip', 'aria-pressed':String(st.place===k), onclick:() => { st.place = k; drawPlace(); }}, nm)));
   drawPlace();
@@ -1206,8 +1428,8 @@ function openCatEditor(cat, onSaved){
     if(!nm){ name.focus(); toast('כתבי שם לקטגוריה'); return; }
     if(CATS.some(c => c !== cat && c.name === nm)){ toast('כבר יש קטגוריה בשם הזה'); return; }
     let key;
-    if(isNew){ key = uid('c'); CATS.push({key, name:nm, one:on, subs:[], custom:true, place:st.place}); }
-    else { cat.name = nm; cat.one = on; cat.place = st.place; key = cat.key; }
+    if(isNew){ key = uid('c'); CATS.push({key, name:nm, one:on, subs:[], custom:true, place:st.place, winter:st.winter, winterSubs:[]}); }
+    else { cat.name = nm; cat.one = on; cat.place = st.place; cat.winter = st.winter; key = cat.key; }
     closeSub(); render(); onSaved && onSaved(key);
     toast(isNew ? 'הקטגוריה נוספה' : 'הקטגוריה עודכנה');
     await saveData();
@@ -1227,6 +1449,7 @@ function openCatEditor(cat, onSaved){
     h('label',{class:'field'}, h('span',{},'שם הקטגוריה (ברבים, כמו שיופיע בארון)'), name),
     h('label',{class:'field'}, h('span',{},'בלשון יחיד (כמו שיופיע בלוקים)'), one),
     h('h3',{},'איך זה ייראה בארון'), placeBox,
+    (!cat || !cat.subs.length) ? h('div',{}, h('h3',{},'עונה'), h('div',{class:'chips'}, cwBtn), h('p',{class:'note', style:'padding:0;margin-top:6px'},'אם יש לקטגוריה סוגים, מסמנים חורף לכל סוג בנפרד.')) : null,
     isNew ? h('p',{class:'note', style:'padding:0;margin-top:12px'},'אחרי ההוספה אפשר להוסיף לקטגוריה גם סוגים, למשל ביקיני ובגד ים שלם.') : h('div',{}, h('h3',{},'סוגים'), types),
     del ? h('div',{style:'margin-top:16px'}, del) : null,
     h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSub},'ביטול'), save),
@@ -1237,6 +1460,10 @@ function openTypeEditor(cat, sub, onSaved){
   const isNew = !sub;
   const one = h('input',{type:'text', value:sub ? sub[1] : '', placeholder:'למשל: מגף', maxlength:'30'});
   const many = h('input',{type:'text', value:sub ? (sub[2]||'') : '', placeholder:'למשל: מגפיים', maxlength:'30'});
+  const wst = {on: sub ? cat.winterSubs.includes(sub[0]) : false};
+  const wbtn = h('button',{class:'chip winterchip'}, '❄ פריט חורף');
+  const drawW = () => wbtn.setAttribute('aria-pressed', String(wst.on)); drawW();
+  wbtn.onclick = () => { wst.on = !wst.on; drawW(); };
   const save = h('button',{class:'btn accent'}, isNew ? 'הוספה' : 'שמירה');
   save.onclick = async () => {
     const o = clean(one.value), m = clean(many.value) || o;
@@ -1245,6 +1472,7 @@ function openTypeEditor(cat, sub, onSaved){
     let key;
     if(isNew){ key = uid('s'); cat.subs.push([key, o, m]); }
     else { sub[1] = o; sub[2] = m; key = sub[0]; }
+    cat.winterSubs = cat.winterSubs.filter(x => x !== key); if(wst.on) cat.winterSubs.push(key);
     closeSub(); render(); onSaved && onSaved(key);
     toast(isNew ? 'הסוג נוסף' : 'הסוג עודכן');
     await saveData();
@@ -1264,6 +1492,7 @@ function openTypeEditor(cat, sub, onSaved){
     h('h2',{}, isNew ? `סוג חדש ב${cat.name}` : 'עריכת סוג'),
     h('label',{class:'field'}, h('span',{},'בלשון יחיד'), one),
     h('label',{class:'field'}, h('span',{},'ברבים (כמו שיופיע בסינון)'), many),
+    h('div',{class:'chips'}, wbtn), h('p',{class:'note', style:'padding:0;margin:6px 0 10px'},'לוקים שיש בהם פריט חורף מסווגים אוטומטית כלוקי חורף.'),
     del ? h('div',{style:'margin-top:6px'}, del) : null,
     h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSub},'ביטול'), save),
   ]);
@@ -1288,7 +1517,7 @@ function openSettings(){
       h('button',{class:'linkbtn danger', onclick:async () => {
         if(!confirm('להתנתק בטלפון הזה? הבגדים נשארים בדרייב, ויחזרו כשתתחברי שוב.')) return;
         signOutLocal(); meta = {}; localStorage.removeItem('closet.meta'); localStorage.removeItem('closet.data');
-        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0, occasions:DEFAULT_OCC.slice()}); applyCats(null); await cacheClear(); urlCache.clear();
+        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0, occasions:DEFAULT_OCC.slice(), trips:[]}); applyCats(null); await cacheClear(); urlCache.clear();
         closeSheet(); render();
       }},'התנתקות')),
     h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'סגירה')),
