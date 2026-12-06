@@ -279,6 +279,18 @@ nav.tabs button{font-size:12px}
 .tile.selectable .check{position:absolute;top:6px;inset-inline-end:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(30,35,48,.35);color:transparent;display:grid;place-items:center;font-weight:700;font-size:14px}
 .tile.selectable[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--accent)}
 .tile.selectable[aria-pressed="true"] .check{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.gearchip{padding:6px 10px;display:inline-flex;align-items:center}
+.chip.gearchip svg{width:19px;height:19px}
+.tpllist{display:flex;flex-direction:column}
+.tplrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tplrow.off .tplname{opacity:.5}
+.arrows{display:flex;flex-direction:column;gap:4px}
+.arr{width:34px;height:28px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-size:12px;padding:0}
+.arr:disabled{opacity:.3}
+.tplname{flex:1;display:flex;flex-direction:column;min-width:0}
+.tplname small{color:var(--muted);font-size:13px}
+.tplacts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:120px}
+.mini.danger{color:#C2264B}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}
 .tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .field{display:block;margin-bottom:12px}
@@ -388,7 +400,8 @@ const BUILTIN = [
   {id:'b4', slots:['dresses','outer','shoes']},
   {id:'b5', slots:['tops','bottoms/skirt','shoes','acc/bag']},
 ];
-const tplName = t => t.slots.map(slotLabel).join(' + ');
+const tplName = t => t.name || t.slots.map(slotLabel).join(' + ');
+const tplSlots = t => t.slots.map(slotLabel).join(' + ');
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
 /* ===== small helpers ===== */
@@ -503,7 +516,9 @@ Object.assign(store, lsGet('closet.data', {}));
 applyCats(store.categories);
 if(!Array.isArray(store.occasions)) store.occasions = DEFAULT_OCC.slice();
 if(!Array.isArray(store.trips)) store.trips = [];
-const snapshot = () => ({version:1, categories:CATS, occasions:store.occasions, trips:store.trips, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
+if(!Array.isArray(store.tplOrder)) store.tplOrder = [];
+if(!Array.isArray(store.tplHidden)) store.tplHidden = [];
+const snapshot = () => ({version:1, categories:CATS, occasions:store.occasions, trips:store.trips, tplOrder:store.tplOrder, tplHidden:store.tplHidden, items:store.items, looks:store.looks, templates:store.templates, updatedAt:store.updatedAt});
 const sortNew = arr => arr.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
 let syncState = 'idle';   // idle | syncing | ok | error
 
@@ -515,7 +530,7 @@ async function sync(){
     const r = await api(`${DRIVE}/${meta.dataFileId}?alt=media`);
     const j = await r.json();
     if((j.updatedAt||0) >= (store.updatedAt||0)){
-      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0; applyCats(j.categories); store.occasions = Array.isArray(j.occasions) ? j.occasions : DEFAULT_OCC.slice(); store.trips = Array.isArray(j.trips) ? j.trips : [];
+      store.items = sortNew(j.items||[]); store.looks = sortNew(j.looks||[]); store.templates = sortNew(j.templates||[]); store.updatedAt = j.updatedAt||0; applyCats(j.categories); store.occasions = Array.isArray(j.occasions) ? j.occasions : DEFAULT_OCC.slice(); store.trips = Array.isArray(j.trips) ? j.trips : []; store.tplOrder = Array.isArray(j.tplOrder) ? j.tplOrder : []; store.tplHidden = Array.isArray(j.tplHidden) ? j.tplHidden : [];
       lsSet('closet.data', snapshot());
     } else {
       await saveData(false);
@@ -607,7 +622,16 @@ async function deleteItem(it){
 
 /* ===== ui state ===== */
 const ui = { tab:'closet', mode:'wardrobe', unit:null, occ:'all', lookView:'active', lookItem:null, tripId:null, tripLiked:false, cat:'all', sub:'all', tplId:'b1', picks:[], locks:[] };
-const allTemplates = () => [...BUILTIN.filter(t => t.slots.every(sl => catBy(sl.split('/')[0]))), ...store.templates];
+function orderedTemplates(){
+  const raw = [...BUILTIN.filter(t => t.slots.every(sl => catBy(sl.split('/')[0]))), ...store.templates];
+  const ord = store.tplOrder || [];
+  const pos = id => { const i = ord.indexOf(id); return i < 0 ? 1e6 : i; };
+  return raw.map((t, i) => ({t, i})).sort((a, b) => (pos(a.t.id) - pos(b.t.id)) || (a.i - b.i)).map(x => x.t);
+}
+const isHidden = t => (store.tplHidden || []).includes(t.id);
+const allTemplates = () => { const o = orderedTemplates(), v = o.filter(t => !isHidden(t)); return v.length ? v : o; };
+let saveTimer = null;
+function saveSoon(){ clearTimeout(saveTimer); store.updatedAt = Date.now(); lsSet('closet.data', snapshot()); saveTimer = setTimeout(() => saveData(), 900); }
 const view = document.getElementById('view');
 const fab = document.getElementById('fab');
 const hasLocalData = () => store.items.length || store.looks.length || store.templates.length || meta.folderId;
@@ -898,7 +922,7 @@ function openCategorySheet(it){
 }
 
 /* ===== random outfit ===== */
-function currentTpl(){ return allTemplates().find(t => t.id===ui.tplId) || BUILTIN[0]; }
+function currentTpl(){ const v = allTemplates(); return v.find(t => t.id===ui.tplId) || v[0] || BUILTIN[0]; }
 function pickFor(slot, prevId){
   let cands = store.items.filter(it => matches(it, slot));
   if(cands.length > 1 && prevId) cands = cands.filter(it => it.id !== prevId);
@@ -914,7 +938,8 @@ function showLooksWith(itemId){
   setTab('looks');
 }
 function mixAround(it){
-  const fits = allTemplates().map(t => ({t, i:t.slots.findIndex(sl => matches(it, sl))})).filter(x => x.i >= 0);
+  const fitIn = list => list.map(t => ({t, i:t.slots.findIndex(sl => matches(it, sl))})).filter(x => x.i >= 0);
+  let fits = fitIn(allTemplates()); if(!fits.length) fits = fitIn(orderedTemplates());
   if(!fits.length){
     toast(`אין עדיין סוג לוק שיש בו ${itemLabel(it)}. בואי ניצור אחד.`);
     setTab('mix'); openTemplateBuilder(); return;
@@ -968,13 +993,10 @@ function renderMix(){
   if(ui.picks.length !== t.slots.length) rollAll();
   const tr = h('div',{class:'templates', role:'group', 'aria-label':'סוג הלוק'});
   for(const tp of allTemplates()) tr.append(h('button',{class:'chip','aria-pressed':String(tp.id===t.id), onclick:() => chooseTpl(tp.id)}, tplName(tp)));
-  tr.append(h('button',{class:'chip', onclick:openTemplateBuilder},'+ לוק משלך'));
+  tr.append(h('button',{class:'chip', onclick:() => openTemplateBuilder()},'+ לוק משלך'));
   tr.prepend(h('button',{class:'chip', onclick:openAroundPicker},'סביב פריט…'));
   frag.append(tr);
-  if(!BUILTIN.find(b => b.id===t.id)) tr.append(h('button',{class:'chip', onclick:async () => {
-    if(!confirm('למחוק את סוג הלוק הזה?')) return;
-    store.templates = store.templates.filter(x => x.id !== t.id); chooseTpl('b1'); await saveData();
-  }},'מחיקת סוג זה'));
+  tr.prepend(h('button',{class:'chip gearchip', 'aria-label':'סידור השילובים', onclick:openTplManager, html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'}));
   const stage = h('div',{class:`mixstage n${Math.min(t.slots.length,5)}`, id:'mixstage'});
   t.slots.forEach((slot, i) => {
     const it = store.items.find(x => x.id===ui.picks[i]);
@@ -1123,12 +1145,14 @@ function openOccManager(){
       h('button',{class:'btn accent', onclick:() => openOccName(null, () => openOccManager())},'+ קטגוריה חדשה')),
   ]);
 }
-function openTemplateBuilder(){
-  const slots = [];
+function openTemplateBuilder(existing, onDone){
+  const ex = existing && existing.slots ? existing : null;
+  const slots = ex ? ex.slots.slice() : [];
   const list = h('div',{class:'slotlist'});
+  const name = h('input',{type:'text', maxlength:'30', value: ex && ex.name ? ex.name : '', placeholder:'למשל: לוק למשרד'});
   const save = h('button',{class:'btn accent', disabled:true},'שמירה');
   const draw = () => {
-    list.replaceChildren(...(slots.length ? slots.map((s, i) => h('button',{class:'chip', 'aria-label':`הסרת ${slotLabel(s)}`, onclick:() => { slots.splice(i,1); draw(); }}, slotLabel(s) + '  ✕'))
+    list.replaceChildren(...(slots.length ? slots.map((sl, i) => h('button',{class:'chip', 'aria-label':`הסרת ${slotLabel(sl)}`, onclick:() => { slots.splice(i,1); draw(); }}, slotLabel(sl) + '  ✕'))
       : [h('span',{class:'note', style:'padding:4px'},'בחרי פריטים מלמטה, לפי הסדר')]));
     save.disabled = slots.length < 2;
   };
@@ -1140,15 +1164,67 @@ function openTemplateBuilder(){
     opts.append(row);
   }
   save.onclick = async () => {
-    const tp = {id:uid('t'), slots:slots.slice(), createdAt:Date.now()};
-    store.templates.unshift(tp); closeSheet(); chooseTpl(tp.id); toast('סוג הלוק נשמר'); await saveData();
+    const nm = clean(name.value);
+    const isBuiltin = ex && BUILTIN.some(b => b.id === ex.id);
+    let id;
+    if(ex && !isBuiltin){ ex.slots = slots.slice(); ex.name = nm || undefined; id = ex.id; }
+    else {
+      const tp = {id:uid('t'), slots:slots.slice(), createdAt:Date.now()}; if(nm) tp.name = nm;
+      store.templates.push(tp); id = tp.id;
+      const ord = orderedTemplates().map(t => t.id).filter(x => x !== id);
+      if(isBuiltin){ ord.splice(ord.indexOf(ex.id) + 1, 0, id); store.tplHidden = [...new Set([...(store.tplHidden||[]), ex.id])]; }
+      else ord.push(id);
+      store.tplOrder = ord;
+    }
+    closeSheet();
+    if(onDone) onDone(); else chooseTpl(id);
+    toast(ex ? 'השילוב עודכן' : 'השילוב נשמר'); await saveData();
   };
   draw();
   openSheet([
-    h('h2',{},'לוק משלך'),
+    h('h2',{}, ex ? 'עריכת שילוב' : 'לוק משלך'),
     h('p',{style:'margin:0 0 10px;color:var(--muted)'},'ממה הלוק מורכב? למשל: חולצה, חצאית, סניקרס ותיק. עד 5 פריטים.'),
-    list, h('h3',{},'פריטים'), opts,
-    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'ביטול'), save),
+    list, h('label',{class:'field', style:'margin-top:12px'}, h('span',{},'שם לשילוב (לא חובה)'), name),
+    h('h3',{},'פריטים'), opts,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:() => { closeSheet(); if(onDone) onDone(); }},'ביטול'), save),
+  ]);
+}
+function openTplManager(){
+  const all = orderedTemplates();
+  const visibleN = all.filter(t => !isHidden(t)).length;
+  const move = (i, d) => {
+    const ids = all.map(t => t.id); const j = i + d; if(j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]]; store.tplOrder = ids; saveSoon(); openTplManager(); render();
+  };
+  const list = h('div',{class:'tpllist'});
+  all.forEach((t, i) => {
+    const hidden = isHidden(t), custom = !BUILTIN.some(b => b.id === t.id);
+    list.append(h('div',{class:'tplrow' + (hidden ? ' off' : '')},
+      h('div',{class:'arrows'},
+        h('button',{class:'arr', 'aria-label':'למעלה', disabled: i === 0 || null, onclick:() => move(i, -1)}, '▲'),
+        h('button',{class:'arr', 'aria-label':'למטה', disabled: i === all.length - 1 || null, onclick:() => move(i, 1)}, '▼')),
+      h('div',{class:'tplname'}, h('b',{}, tplName(t)), t.name ? h('small',{}, tplSlots(t)) : null, hidden ? h('small',{}, 'מוסתר') : null),
+      h('div',{class:'tplacts'},
+        h('button',{class:'mini', onclick:() => {
+          if(!hidden && visibleN <= 1){ toast('צריך להשאיר לפחות שילוב אחד מוצג'); return; }
+          store.tplHidden = hidden ? store.tplHidden.filter(x => x !== t.id) : [...store.tplHidden, t.id];
+          saveSoon(); openTplManager(); render();
+        }}, hidden ? 'הצגה' : 'הסתרה'),
+        h('button',{class:'mini', onclick:() => openTemplateBuilder(t, () => { openTplManager(); render(); })}, 'עריכה'),
+        custom ? h('button',{class:'mini danger', onclick:async () => {
+          if(!confirm(`למחוק את השילוב ${tplName(t)}?`)) return;
+          store.templates = store.templates.filter(x => x.id !== t.id);
+          store.tplOrder = store.tplOrder.filter(x => x !== t.id); store.tplHidden = store.tplHidden.filter(x => x !== t.id);
+          if(ui.tplId === t.id){ ui.picks = []; ui.locks = []; }
+          openTplManager(); render(); await saveData();
+        }}, 'מחיקה') : null)));
+  });
+  openSheet([
+    h('h2',{},'סידור השילובים'),
+    h('p',{style:'margin:0 0 6px;color:var(--muted)'},'החצים קובעים מה מופיע קודם בשורה למעלה. שילוב מוסתר לא יופיע, אבל אפשר להחזיר אותו בכל רגע.'),
+    list,
+    h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:() => { closeSheet(); render(); }},'סגירה'),
+      h('button',{class:'btn accent', onclick:() => openTemplateBuilder(null, () => { openTplManager(); render(); })},'+ שילוב חדש')),
   ]);
 }
 
@@ -1517,7 +1593,7 @@ function openSettings(){
       h('button',{class:'linkbtn danger', onclick:async () => {
         if(!confirm('להתנתק בטלפון הזה? הבגדים נשארים בדרייב, ויחזרו כשתתחברי שוב.')) return;
         signOutLocal(); meta = {}; localStorage.removeItem('closet.meta'); localStorage.removeItem('closet.data');
-        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0, occasions:DEFAULT_OCC.slice(), trips:[]}); applyCats(null); await cacheClear(); urlCache.clear();
+        Object.assign(store, {items:[], looks:[], templates:[], updatedAt:0, occasions:DEFAULT_OCC.slice(), trips:[], tplOrder:[], tplHidden:[]}); applyCats(null); await cacheClear(); urlCache.clear();
         closeSheet(); render();
       }},'התנתקות')),
     h('div',{class:'foot'}, h('button',{class:'btn ghost', onclick:closeSheet},'סגירה')),
